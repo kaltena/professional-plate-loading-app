@@ -1,0 +1,1635 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Professional Plate Loading Calculator</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at top left, var(--cp-accent-soft), var(--cp-bg) 28rem),
+        linear-gradient(180deg, var(--cp-bg), var(--cp-bg-elevated));
+      color: var(--cp-text);
+      font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+    }
+    button, input, select, textarea {
+      font: inherit;
+      color: var(--cp-text);
+    }
+    button {
+      min-height: 44px;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-surface-soft);
+      border-radius: 0.625rem;
+      padding: 0.65rem 0.85rem;
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+    }
+    button:hover { border-color: var(--cp-border-strong); }
+    button:active { transform: translateY(1px) scale(0.99); }
+    button.primary {
+      background: var(--cp-accent);
+      border-color: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      font-weight: 800;
+    }
+    button.success {
+      background: var(--cp-success);
+      border-color: var(--cp-success);
+      color: var(--cp-accent-fg);
+      font-weight: 800;
+    }
+    button.danger {
+      border-color: var(--cp-danger);
+      color: var(--cp-danger);
+    }
+    input, select, textarea {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-bg-elevated);
+      border-radius: 0.625rem;
+      padding: 0.65rem 0.75rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--cp-accent);
+      box-shadow: 0 0 0 3px var(--cp-accent-soft);
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    label {
+      display: grid;
+      gap: 0.35rem;
+      font-size: 0.82rem;
+      color: var(--cp-text-muted);
+      font-weight: 700;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(18px);
+      background: var(--cp-overlay);
+      border-bottom: 1px solid var(--cp-border);
+    }
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0.85rem 1rem;
+      display: grid;
+      gap: 0.75rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.1rem, 4vw, 2rem);
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .brand p {
+      margin: 0.3rem 0 0;
+      color: var(--cp-text-muted);
+      font-size: 0.86rem;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      border: 1px solid var(--cp-border);
+      border-radius: 999px;
+      padding: 0.4rem 0.65rem;
+      background: var(--cp-surface);
+      white-space: nowrap;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .status-dot {
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 999px;
+      background: var(--cp-success);
+    }
+    nav {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.15rem;
+    }
+    nav button {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 0.55rem 0.8rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+    nav button.active {
+      background: var(--cp-accent-soft);
+      border-color: var(--cp-accent);
+      color: var(--cp-accent);
+    }
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1rem;
+      display: grid;
+      gap: 1rem;
+    }
+    .grid {
+      display: grid;
+      gap: 1rem;
+    }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .card {
+      background: var(--cp-panel-strong);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      box-shadow: 0 0 2px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.14);
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 1rem;
+      border-bottom: 1px solid var(--cp-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .card-head h2, .card-head h3 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+    .card-head span {
+      color: var(--cp-text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .card-body {
+      padding: 1rem;
+      display: grid;
+      gap: 1rem;
+    }
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .metric {
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      padding: 0.75rem;
+      min-height: 78px;
+    }
+    .metric b {
+      display: block;
+      font-size: clamp(1.25rem, 5vw, 2.4rem);
+      letter-spacing: -0.06em;
+      line-height: 1;
+    }
+    .metric span {
+      display: block;
+      margin-top: 0.4rem;
+      color: var(--cp-text-muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .hero-grid {
+      grid-template-columns: minmax(320px, 0.82fr) minmax(340px, 1.18fr);
+      align-items: start;
+    }
+    .tabs {
+      display: none;
+    }
+    .tabs.active { display: grid; gap: 1rem; }
+    .quickpad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+    }
+    .quickpad button { font-weight: 900; }
+    .segmented {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .segmented button {
+      flex: 1 1 auto;
+      min-height: 40px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .segmented button.active {
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      border-color: var(--cp-accent);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .toolbar button, .toolbar select, .toolbar input {
+      width: auto;
+      flex: 0 0 auto;
+    }
+    .list {
+      display: grid;
+      gap: 0.75rem;
+    }
+    .item {
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      background: var(--cp-surface-soft);
+      padding: 0.75rem;
+      display: grid;
+      gap: 0.6rem;
+    }
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      align-items: start;
+    }
+    .item h3, .item h4 {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+    .item p {
+      margin: 0.2rem 0 0;
+      color: var(--cp-text-muted);
+      font-size: 0.84rem;
+    }
+    .chips {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-height: 28px;
+      border: 1px solid var(--cp-border);
+      border-radius: 999px;
+      background: var(--cp-bg-elevated);
+      padding: 0.25rem 0.55rem;
+      color: var(--cp-text-muted);
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+    .chip.good { color: var(--cp-success); border-color: var(--cp-success); }
+    .chip.warn { color: var(--cp-warning); border-color: var(--cp-warning); }
+    .chip.bad { color: var(--cp-danger); border-color: var(--cp-danger); }
+    .chip.info { color: var(--cp-link); border-color: var(--cp-link); }
+    .stack-zone {
+      display: grid;
+      gap: 1rem;
+    }
+    .implement-visual {
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: linear-gradient(180deg, var(--cp-surface), var(--cp-surface-soft));
+      padding: 1rem;
+      overflow: auto;
+    }
+    .bar-line {
+      position: relative;
+      min-width: 460px;
+      min-height: 150px;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+    }
+    .shaft {
+      width: 100%;
+      height: 12px;
+      border: 1px solid var(--cp-border-strong);
+      border-radius: 999px;
+      background: var(--cp-border);
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .collar {
+      position: absolute;
+      top: calc(50% - 30px);
+      width: 14px;
+      height: 60px;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border-strong);
+      border-radius: 0.625rem;
+      z-index: 2;
+    }
+    .collar.left { left: 40%; }
+    .collar.right { right: 40%; }
+    .plates-side {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      z-index: 3;
+    }
+    .plates-side.left {
+      right: calc(60% + 9px);
+      flex-direction: row-reverse;
+    }
+    .plates-side.right {
+      left: calc(60% + 9px);
+    }
+    .plate {
+      width: var(--plate-thick);
+      height: var(--plate-dia);
+      min-width: 7px;
+      border: 1px solid var(--cp-border-strong);
+      border-radius: 0.625rem;
+      background: var(--plate-fill);
+      box-shadow: inset 0 0 0 2px var(--cp-sheen);
+      animation: snapIn 130ms ease;
+      position: relative;
+    }
+    .plate.pattern::after {
+      content: "";
+      position: absolute;
+      inset: 20%;
+      border-top: 2px solid var(--cp-border-strong);
+      border-bottom: 2px solid var(--cp-border-strong);
+      opacity: 0.75;
+    }
+    .post-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+    }
+    .post-card {
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      padding: 0.75rem;
+      background: var(--cp-surface-soft);
+      display: grid;
+      gap: 0.5rem;
+    }
+    .post-stack {
+      min-height: 118px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      border: 1px dashed var(--cp-border);
+      border-radius: 0.625rem;
+      padding: 0.5rem;
+      background: var(--cp-bg-elevated);
+    }
+    .post-pin {
+      width: 10px;
+      align-self: stretch;
+      border-radius: 999px;
+      background: var(--cp-border-strong);
+      flex: 0 0 auto;
+    }
+    .plate-labels {
+      font-family: Consolas, "Courier New", Courier, monospace;
+      font-size: 0.84rem;
+      color: var(--cp-text-soft);
+      line-height: 1.5;
+    }
+    .warnings {
+      display: grid;
+      gap: 0.5rem;
+    }
+    .warning, .notice {
+      border: 1px solid var(--cp-warning);
+      color: var(--cp-warning);
+      background: var(--cp-surface-soft);
+      border-radius: 0.625rem;
+      padding: 0.7rem 0.8rem;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+    .notice { border-color: var(--cp-link); color: var(--cp-link); }
+    .confirm {
+      border: 1px solid var(--cp-success);
+      color: var(--cp-success);
+      background: var(--cp-surface-soft);
+      border-radius: 0.625rem;
+      padding: 0.7rem 0.8rem;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+    .danger-text { color: var(--cp-danger); }
+    .success-text { color: var(--cp-success); }
+    .warning-text { color: var(--cp-warning); }
+    .info-text { color: var(--cp-link); }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--cp-border);
+      padding: 0.65rem;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      color: var(--cp-text-muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    td input, td select { min-height: 38px; padding: 0.45rem; }
+    .modal {
+      border: 0;
+      border-radius: 16px;
+      background: var(--cp-panel-strong);
+      color: var(--cp-text);
+      width: min(760px, calc(100vw - 2rem));
+      max-height: calc(100vh - 2rem);
+      padding: 0;
+      box-shadow: var(--cp-shadow);
+    }
+    .modal::backdrop { background: var(--cp-overlay); }
+    .modal form { display: grid; gap: 0; }
+    .modal .card-body { max-height: 70vh; overflow: auto; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1rem;
+      transform: translateX(-50%);
+      z-index: 50;
+      background: var(--cp-panel-strong);
+      border: 1px solid var(--cp-border);
+      border-radius: 999px;
+      padding: 0.7rem 1rem;
+      box-shadow: var(--cp-shadow);
+      font-weight: 900;
+      display: none;
+    }
+    .toast.show { display: block; animation: snapIn 130ms ease; }
+    .flash {
+      position: fixed;
+      inset: 0;
+      background: var(--cp-success);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 40;
+    }
+    .flash.on { animation: flash 420ms ease; }
+    .timer-face {
+      text-align: center;
+      padding: 1rem;
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface-soft);
+    }
+    .timer-face b {
+      display: block;
+      font-size: clamp(2.6rem, 15vw, 7rem);
+      letter-spacing: -0.08em;
+      font-variant-numeric: tabular-nums;
+    }
+    .meet-screen {
+      display: grid;
+      gap: 1rem;
+      text-align: center;
+    }
+    .meet-screen .attempt {
+      font-size: clamp(3.2rem, 18vw, 9rem);
+      font-weight: 950;
+      line-height: 0.95;
+      letter-spacing: -0.08em;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    @keyframes snapIn {
+      from { transform: translateY(4px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes flash {
+      0% { opacity: 0; }
+      25% { opacity: 0.7; }
+      100% { opacity: 0; }
+    }
+    @media (max-width: 980px) {
+      .hero-grid, .grid.two, .grid.three, .grid.four { grid-template-columns: 1fr; }
+      .metric-row { grid-template-columns: repeat(2, 1fr); }
+      .brand { align-items: start; }
+    }
+    @media (max-width: 560px) {
+      main, .header-inner { padding-left: 0.75rem; padding-right: 0.75rem; }
+      .card-body, .card-head { padding: 0.85rem; }
+      .quickpad { grid-template-columns: repeat(3, 1fr); }
+      .metric-row { grid-template-columns: 1fr 1fr; }
+      .toolbar button, .toolbar select, .toolbar input { width: 100%; }
+    }
+    @media print {
+      header, .no-print, dialog, .toast { display: none !important; }
+      body { background: var(--cp-bg); }
+      main { padding: 0; }
+      .card { break-inside: avoid; box-shadow: none; }
+      .tabs { display: grid !important; }
+    }
+    body.large-mode button, body.large-mode input, body.large-mode select {
+      min-height: 58px;
+      font-size: 1.1rem;
+    }
+    body.large-mode .card-head h2, body.large-mode .card-head h3 { font-size: 1.35rem; }
+    body.large-mode .plate-labels, body.large-mode .item p { font-size: 1.05rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div>
+          <h1>Professional Plate Loading Calculator</h1>
+          <p>Offline strongman, powerlifting, meet crew, and garage gym loading software.</p>
+        </div>
+        <div class="status-pill" title="Everything runs locally in this browser">
+          <span class="status-dot" aria-hidden="true"></span>
+          Offline Ready
+        </div>
+      </div>
+      <nav aria-label="Primary">
+        <button class="active" data-tab="calculator">Calculator</button>
+        <button data-tab="change">Plate Change</button>
+        <button data-tab="meet">Meet Loader</button>
+        <button data-tab="session">Session</button>
+        <button data-tab="equipment">Equipment</button>
+        <button data-tab="inventory">Inventory</button>
+        <button data-tab="favorites">Favorites</button>
+        <button data-tab="compare">Compare</button>
+        <button data-tab="stats">Stats</button>
+        <button data-tab="backup">Backup</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="tabs active" id="tab-calculator">
+      <div class="grid hero-grid">
+        <article class="card">
+          <div class="card-head">
+            <h2>Load Setup</h2>
+            <span id="saveState">Saved locally</span>
+          </div>
+          <div class="card-body">
+            <label>Target total weight
+              <input id="targetWeight" type="number" inputmode="decimal" min="0" step="0.01" aria-label="Target total weight">
+            </label>
+            <div class="quickpad" aria-label="Quick target weights">
+              <button data-quick="45">45</button>
+              <button data-quick="135">135</button>
+              <button data-quick="225">225</button>
+              <button data-quick="315">315</button>
+              <button data-quick="405">405</button>
+              <button data-quick="495">495</button>
+              <button data-quick="585">585</button>
+              <button data-quick="700">700</button>
+            </div>
+            <div class="grid two">
+              <label>Unit
+                <select id="unit">
+                  <option value="lb">Pounds</option>
+                  <option value="kg">Kilograms</option>
+                </select>
+              </label>
+              <label>Equipment
+                <select id="equipmentSelect"></select>
+              </label>
+            </div>
+            <div class="grid two">
+              <label>Inventory
+                <select id="inventorySelect"></select>
+              </label>
+              <label>Optimizer
+                <select id="mode">
+                  <option value="fastest">Fastest Load</option>
+                  <option value="fewest">Fewest Plates</option>
+                  <option value="closest">Closest Weight</option>
+                  <option value="competition">Competition Style</option>
+                  <option value="symmetric">Symmetric</option>
+                  <option value="training">Training Style</option>
+                  <option value="largest">Use Largest Plates First</option>
+                  <option value="changes">Minimize Plate Changes</option>
+                  <option value="wagon">Use Wagon Wheels First</option>
+                  <option value="preserve">Preserve Change Plates</option>
+                </select>
+              </label>
+            </div>
+            <div class="segmented" aria-label="Event templates">
+              <button data-template="barbell">Barbell</button>
+              <button data-template="farmers">Farmer Walk</button>
+              <button data-template="yoke">Yoke</button>
+              <button data-template="frame">Frame</button>
+              <button data-template="axle">Axle</button>
+              <button data-template="log">Log</button>
+            </div>
+            <div class="toolbar">
+              <button class="primary" id="saveFavorite">Save Favorite</button>
+              <button id="printSheet">Print Sheet</button>
+              <button id="undoBtn">Undo</button>
+              <button id="redoBtn">Redo</button>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <h2>Calculated Load</h2>
+            <span id="calcSubtitle"></span>
+          </div>
+          <div class="card-body">
+            <div class="metric-row">
+              <div class="metric"><b id="metricTotal">0</b><span>Total</span></div>
+              <div class="metric"><b id="metricPlates">0</b><span>Plates</span></div>
+              <div class="metric"><b id="metricPerSide">0</b><span>Per Side</span></div>
+              <div class="metric"><b id="metricSleeve">0</b><span>Sleeve Used</span></div>
+            </div>
+            <div id="warnings" class="warnings" aria-live="polite"></div>
+            <div class="stack-zone">
+              <div id="barVisual" class="implement-visual"></div>
+              <div id="postVisual" class="post-grid"></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="tabs" id="tab-change">
+      <article class="card">
+        <div class="card-head">
+          <h2>Plate Change Mode</h2>
+          <span>Tell loaders what to remove and add</span>
+        </div>
+        <div class="card-body">
+          <div class="grid four">
+            <label>Current weight
+              <input id="currentWeight" type="number" inputmode="decimal" step="0.01" value="135">
+            </label>
+            <label>Target weight
+              <input id="changeTargetWeight" type="number" inputmode="decimal" step="0.01" value="225">
+            </label>
+            <label>Equipment
+              <select id="changeEquipment"></select>
+            </label>
+            <label>Inventory
+              <select id="changeInventory"></select>
+            </label>
+          </div>
+          <div id="changeResult" class="grid two"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="tabs" id="tab-meet">
+      <article class="card">
+        <div class="card-head">
+          <h2>Meet Loader Mode</h2>
+          <span>Large type, confirmations, flash, voice</span>
+        </div>
+        <div class="card-body meet-screen">
+          <label>Current attempt label
+            <input id="attemptLabel" value="Flight A - Squat 1">
+          </label>
+          <div class="attempt" id="meetAttempt">315 lb</div>
+          <div id="meetInstructions" class="plate-labels"></div>
+          <div class="toolbar" style="justify-content:center">
+            <button class="success" id="confirmLoad">Confirm Load</button>
+            <button id="announceLoad">Voice Announcement</button>
+            <button id="largeMode">Large Meet Mode</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="tabs" id="tab-session">
+      <div class="grid two">
+        <article class="card">
+          <div class="card-head">
+            <h2>Session Tracker</h2>
+            <span>Exercise, sets, reps, notes, timer</span>
+          </div>
+          <div class="card-body">
+            <div class="grid two">
+              <label>Exercise
+                <input id="sessionExercise" placeholder="Squat, Axle, Yoke...">
+              </label>
+              <label>Sets x reps
+                <input id="sessionSets" placeholder="5 x 3">
+              </label>
+            </div>
+            <label>Notes
+              <textarea id="sessionNotes" placeholder="Cues, RPE, loader notes..."></textarea>
+            </label>
+            <div class="toolbar">
+              <button class="primary" id="saveSession">Save Session Entry</button>
+              <button id="clearSession">Clear</button>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <h2>Rest Timer</h2>
+            <span>Countdown and loading timer</span>
+          </div>
+          <div class="card-body">
+            <div class="timer-face"><b id="timerDisplay">03:00</b><span id="timerStatus">Ready</span></div>
+            <div class="grid three">
+              <label>Minutes
+                <input id="timerMinutes" type="number" min="0" value="3">
+              </label>
+              <label>Seconds
+                <input id="timerSeconds" type="number" min="0" max="59" value="0">
+              </label>
+              <label>Mode
+                <select id="timerMode">
+                  <option>Rest timer</option>
+                  <option>Plate loading timer</option>
+                </select>
+              </label>
+            </div>
+            <div class="toolbar">
+              <button class="primary" id="startTimer">Start</button>
+              <button id="pauseTimer">Pause</button>
+              <button id="resetTimer">Reset</button>
+            </div>
+          </div>
+        </article>
+      </div>
+      <article class="card">
+        <div class="card-head"><h2>Session Log</h2><span id="sessionCount">0 entries</span></div>
+        <div class="card-body"><div id="sessionLog" class="list"></div></div>
+      </article>
+    </section>
+
+    <section class="tabs" id="tab-equipment">
+      <article class="card">
+        <div class="card-head">
+          <h2>Equipment Builder</h2>
+          <span>Unlimited custom implements</span>
+        </div>
+        <div class="card-body">
+          <div class="toolbar">
+            <button class="primary" id="newEquipment">Add Equipment</button>
+            <button id="resetEquipment">Restore Presets</button>
+          </div>
+          <div id="equipmentList" class="list"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="tabs" id="tab-inventory">
+      <article class="card">
+        <div class="card-head">
+          <h2>Plate Inventory</h2>
+          <span>Owned, missing, broken, reserved, meet and gym plates</span>
+        </div>
+        <div class="card-body">
+          <div class="toolbar">
+            <button class="primary" id="newInventory">New Inventory</button>
+            <button id="addPlate">Add Plate Type</button>
+            <button id="resetInventory">Restore Presets</button>
+          </div>
+          <div class="grid two">
+            <label>Manage inventory
+              <select id="manageInventory"></select>
+            </label>
+            <label>Inventory name
+              <input id="manageInventoryName">
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Weight</th><th>Unit</th><th>Diameter</th><th>Thickness</th><th>Color</th><th>Qty</th><th>Status</th><th>Type</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="plateTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="tabs" id="tab-favorites">
+      <div class="grid two">
+        <article class="card">
+          <div class="card-head"><h2>Favorites</h2><span>One tap reload</span></div>
+          <div class="card-body"><div id="favoritesList" class="list"></div></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><h2>History</h2><span>Recent loads and most used weights</span></div>
+          <div class="card-body"><div id="historyList" class="list"></div></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="tabs" id="tab-compare">
+      <article class="card">
+        <div class="card-head">
+          <h2>Plate Calculator Comparison</h2>
+          <span>Standard bar, axle, frame, SSB, and custom side by side</span>
+        </div>
+        <div class="card-body">
+          <div class="toolbar">
+            <button data-compare="Standard Barbell">Standard Bar</button>
+            <button data-compare="Axle Bar - 55 lb">Axle</button>
+            <button data-compare="Deadlift Frame">Frame</button>
+            <button data-compare="Safety Squat Bar">SSB</button>
+            <button id="clearCompare">Clear</button>
+          </div>
+          <div id="compareGrid" class="compare-grid"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="tabs" id="tab-stats">
+      <article class="card">
+        <div class="card-head"><h2>Statistics</h2><span>Local-only analytics</span></div>
+        <div class="card-body">
+          <div class="metric-row">
+            <div class="metric"><b id="statLoads">0</b><span>Total Loads</span></div>
+            <div class="metric"><b id="statAverage">0</b><span>Average Weight</span></div>
+            <div class="metric"><b id="statTopWeight">0</b><span>Most Loaded</span></div>
+            <div class="metric"><b id="statTopEquipment">-</b><span>Top Implement</span></div>
+          </div>
+          <div id="statsDetails" class="list"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="tabs" id="tab-backup">
+      <article class="card">
+        <div class="card-head"><h2>Backup and Preferences</h2><span>JSON export/import, no cloud</span></div>
+        <div class="card-body">
+          <div class="grid three">
+            <label>Theme
+              <select id="themeSelect">
+                <option value="dark">Dark</option>
+                <option value="light">Competition</option>
+                <option value="garage">Garage Gym</option>
+                <option value="high">High Contrast</option>
+              </select>
+            </label>
+            <label>Accessibility
+              <select id="colorMode">
+                <option value="color">Color plates</option>
+                <option value="patterns">Color blind mode</option>
+              </select>
+            </label>
+            <label>Default unit
+              <select id="defaultUnit">
+                <option value="lb">Pounds</option>
+                <option value="kg">Kilograms</option>
+              </select>
+            </label>
+          </div>
+          <div class="toolbar">
+            <button class="primary" id="exportData">Export Local Storage</button>
+            <button id="importData">Import JSON</button>
+            <button class="danger" id="clearData">Clear App Data</button>
+          </div>
+          <label>Backup JSON
+            <textarea id="backupBox" spellcheck="false"></textarea>
+          </label>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="equipmentModal" class="modal">
+    <form method="dialog">
+      <div class="card-head"><h2 id="equipmentModalTitle">Equipment</h2><button value="cancel">Close</button></div>
+      <div class="card-body">
+        <input type="hidden" id="equipId">
+        <div class="grid two">
+          <label>Name<input id="equipName" required></label>
+          <label>Category
+            <select id="equipCategory">
+              <option>Standard Barbell</option><option>Women's Bar</option><option>Power Bar</option>
+              <option>Deadlift Bar</option><option>Squat Bar</option><option>Safety Squat Bar</option>
+              <option>Buffalo Bar</option><option>Axle Bar</option><option>Trap Bar</option>
+              <option>Farmer Handles</option><option>Yoke</option><option>Deadlift Frame</option>
+              <option>Husafell Frame</option><option>Silver Dollar Deadlift</option>
+              <option>Log Press</option><option>Circus Dumbbell</option><option>Custom</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid four">
+          <label>Empty weight<input id="equipWeight" type="number" step="0.01"></label>
+          <label>Unit<select id="equipUnit"><option>lb</option><option>kg</option></select></label>
+          <label>Sleeve length<input id="equipSleeve" type="number" step="0.01"></label>
+          <label>Sleeve diameter<input id="equipDiameter" type="number" step="0.01"></label>
+        </div>
+        <div class="grid three">
+          <label>Posts per side<input id="equipPosts" type="number" min="1" max="4" step="1"></label>
+          <label>Color token
+            <select id="equipColor">
+              <option value="accent">Accent</option><option value="success">Green</option>
+              <option value="warning">Yellow</option><option value="info">Blue</option>
+            </select>
+          </label>
+          <label>Favorite<select id="equipFavorite"><option value="false">No</option><option value="true">Yes</option></select></label>
+        </div>
+        <label>Notes<textarea id="equipNotes"></textarea></label>
+        <button class="primary" id="saveEquipmentForm" value="default">Save Equipment</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="flash" id="flash"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "professionalPlateLoadingApp.v1";
+    const LB_PER_KG = 2.2046226218;
+    const colorMap = {
+      accent: "var(--cp-accent)",
+      success: "var(--cp-success)",
+      warning: "var(--cp-warning)",
+      danger: "var(--cp-danger)",
+      info: "var(--cp-link)",
+      surface: "var(--cp-border-strong)"
+    };
+    const defaults = {
+      settings: { unit: "lb", theme: "dark", colorMode: "color", largeMode: false },
+      current: { target: 315, equipmentId: "std-45", inventoryId: "competition", mode: "fastest" },
+      equipment: [
+        eq("std-20kg", "Standard Barbell - 20kg", "Standard Barbell", 20, "kg", 16.25, 1.95, 1, "accent", true, "IPF/IWF style 20kg bar."),
+        eq("std-45", "Standard Barbell", "Standard Barbell", 45, "lb", 16.25, 1.95, 1, "accent", true, "Classic 45 lb bar."),
+        eq("womens-15kg", "Women's Bar - 15kg", "Women's Bar", 15, "kg", 12.5, 1.95, 1, "info", false, "15kg bar."),
+        eq("womens-35", "Women's Bar - 35 lb", "Women's Bar", 35, "lb", 12.5, 1.95, 1, "info", false, "35 lb bar."),
+        eq("power", "Power Bar", "Power Bar", 45, "lb", 16.25, 1.95, 1, "accent", true, "Stiff power bar."),
+        eq("deadlift", "Deadlift Bar", "Deadlift Bar", 45, "lb", 15.5, 1.95, 1, "success", false, "Long flexible deadlift bar."),
+        eq("squat", "Squat Bar", "Squat Bar", 55, "lb", 16.25, 1.95, 1, "warning", false, "Meet squat bar."),
+        eq("ssb", "Safety Squat Bar", "Safety Squat Bar", 65, "lb", 14, 1.95, 1, "warning", true, "SSB with yoke handles."),
+        eq("buffalo", "Buffalo Bar", "Buffalo Bar", 55, "lb", 15, 1.95, 1, "info", false, "Cambered buffalo bar."),
+        eq("axle-45", "Axle Bar - 45 lb", "Axle Bar", 45, "lb", 14, 1.9, 1, "accent", false, "Strongman axle."),
+        eq("axle-55", "Axle Bar - 55 lb", "Axle Bar", 55, "lb", 14, 1.9, 1, "accent", true, "Common contest axle."),
+        eq("axle-65", "Axle Bar - 65 lb", "Axle Bar", 65, "lb", 14, 1.9, 1, "accent", false, "Heavy axle."),
+        eq("axle-80", "Axle Bar - 80 lb", "Axle Bar", 80, "lb", 14, 1.9, 1, "accent", false, "Heavy axle."),
+        eq("axle-125", "Axle Bar - 125 lb", "Axle Bar", 125, "lb", 13, 1.9, 1, "accent", false, "Massive axle."),
+        eq("trap", "Trap Bar", "Trap Bar", 60, "lb", 10, 1.95, 1, "success", false, "Open or closed trap bar."),
+        eq("farmers", "Farmer Handles", "Farmer Handles", 50, "lb", 11, 1.95, 1, "success", true, "Each side independently loaded."),
+        eq("yoke", "Yoke", "Yoke", 185, "lb", 12, 1.95, 2, "warning", true, "Two loading posts per side."),
+        eq("frame", "Deadlift Frame", "Deadlift Frame", 100, "lb", 12, 1.95, 2, "success", true, "Two posts per side, evenly distributed."),
+        eq("husafell", "Husafell Frame", "Husafell Frame", 150, "lb", 9, 1.95, 1, "warning", false, "Loadable carry frame."),
+        eq("silver", "Silver Dollar Deadlift", "Silver Dollar Deadlift", 100, "lb", 15, 1.95, 2, "info", true, "Elevated strongman deadlift setup."),
+        eq("log-180", "Log Press - 180 lb", "Log Press", 180, "lb", 10, 1.95, 1, "accent", false, "Heavy contest log."),
+        eq("log-200", "Log Press - 200 lb", "Log Press", 200, "lb", 10, 1.95, 1, "accent", true, "Contest log."),
+        eq("cdb-125", "Circus Dumbbell - 125 lb", "Circus Dumbbell", 125, "lb", 8, 1.95, 1, "info", false, "Preset shell weight.")
+      ],
+      inventories: [
+        inv("competition", "Competition Set", [
+          plate(55, "lb", 17.7, 1.05, "accent", 8, "owned", "Calibrated"),
+          plate(45, "lb", 17.7, 0.95, "info", 12, "owned", "Calibrated"),
+          plate(35, "lb", 15, 0.9, "warning", 4, "owned", "Steel"),
+          plate(25, "lb", 12.5, 0.75, "success", 6, "owned", "Steel"),
+          plate(15, "lb", 10.5, 0.65, "surface", 4, "owned", "Change"),
+          plate(10, "lb", 9, 0.55, "surface", 6, "owned", "Change"),
+          plate(5, "lb", 7.5, 0.45, "surface", 6, "owned", "Change"),
+          plate(2.5, "lb", 6, 0.35, "surface", 6, "owned", "Fractional"),
+          plate(1.25, "lb", 5, 0.3, "surface", 4, "owned", "Fractional")
+        ]),
+        inv("training", "Training Set", [
+          plate(45, "lb", 17.7, 1.4, "surface", 10, "owned", "Bumper"),
+          plate(35, "lb", 17, 1.25, "surface", 2, "owned", "Rubber"),
+          plate(25, "lb", 16, 1.1, "surface", 4, "owned", "Rubber"),
+          plate(10, "lb", 12, 0.8, "surface", 4, "owned", "Rubber"),
+          plate(5, "lb", 9, 0.5, "surface", 4, "owned", "Metal"),
+          plate(2.5, "lb", 7, 0.4, "surface", 4, "owned", "Metal")
+        ]),
+        inv("strongman", "Strongman Set", [
+          plate(70, "lb", 26, 2.5, "warning", 8, "owned", "13 inch Wagon Wheel"),
+          plate(90, "lb", 30, 2.8, "warning", 4, "owned", "15 inch Wagon Wheel"),
+          plate(100, "lb", 20, 1.4, "accent", 6, "owned", "Steel"),
+          plate(45, "lb", 17.7, 1.25, "surface", 20, "owned", "Steel"),
+          plate(25, "lb", 12, 0.9, "surface", 8, "owned", "Steel"),
+          plate(10, "lb", 9, 0.6, "surface", 8, "owned", "Metal"),
+          plate(5, "lb", 7, 0.45, "surface", 8, "owned", "Metal")
+        ]),
+        inv("kg", "Competition KG", [
+          plate(25, "kg", 45, 2.4, "accent", 10, "owned", "Calibrated"),
+          plate(20, "kg", 45, 2.2, "info", 8, "owned", "Calibrated"),
+          plate(15, "kg", 40, 1.9, "warning", 4, "owned", "Calibrated"),
+          plate(10, "kg", 32, 1.6, "success", 4, "owned", "Calibrated"),
+          plate(5, "kg", 26, 1.2, "surface", 4, "owned", "Change"),
+          plate(2.5, "kg", 21, 0.9, "surface", 4, "owned", "Change"),
+          plate(2, "kg", 19, 0.8, "surface", 4, "owned", "Change"),
+          plate(1.5, "kg", 17, 0.7, "surface", 4, "owned", "Change"),
+          plate(1, "kg", 15, 0.6, "surface", 4, "owned", "Change"),
+          plate(0.5, "kg", 13, 0.5, "surface", 4, "owned", "Change"),
+          plate(0.25, "kg", 11, 0.4, "surface", 4, "owned", "Fractional"),
+          plate(0.2, "kg", 10, 0.35, "surface", 4, "owned", "Fractional"),
+          plate(0.1, "kg", 9, 0.3, "surface", 4, "owned", "Fractional")
+        ])
+      ],
+      favorites: [
+        fav("315 Bench", 315, "lb", "std-45", "competition"),
+        fav("405 Squat", 405, "lb", "power", "competition"),
+        fav("585 Deadlift", 585, "lb", "deadlift", "competition"),
+        fav("300 Axle", 300, "lb", "axle-55", "strongman"),
+        fav("700 Frame", 700, "lb", "frame", "strongman"),
+        fav("850 Yoke", 850, "lb", "yoke", "strongman")
+      ],
+      history: [],
+      sessions: [],
+      compare: []
+    };
+    let state = loadState();
+    let undoStack = [];
+    let redoStack = [];
+    let timerId = null;
+    let timerRemaining = 180;
+
+    function eq(id, name, category, emptyWeight, unit, sleeveLength, sleeveDiameter, postsPerSide, color, favorite, notes) {
+      return { id, name, category, emptyWeight, unit, sleeveLength, sleeveDiameter, postsPerSide, color, favorite, notes };
+    }
+    function inv(id, name, plates) { return { id, name, plates }; }
+    function plate(weight, unit, diameter, thickness, color, quantity, status, type) {
+      return { id: uid("plate"), weight, unit, diameter, thickness, color, quantity, status, type };
+    }
+    function fav(name, target, unit, equipmentId, inventoryId) {
+      return { id: uid("fav"), name, target, unit, equipmentId, inventoryId, createdAt: Date.now() };
+    }
+    function uid(prefix) { return prefix + "-" + Math.random().toString(36).slice(2, 10); }
+    function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return clone(defaults);
+        const parsed = JSON.parse(raw);
+        return { ...clone(defaults), ...parsed };
+      } catch {
+        return clone(defaults);
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      $("saveState").textContent = "Saved locally";
+    }
+    function snapshot() {
+      undoStack.push(JSON.stringify(state));
+      if (undoStack.length > 80) undoStack.shift();
+      redoStack = [];
+    }
+    function restore(json) {
+      state = JSON.parse(json);
+      saveState();
+      renderAll();
+    }
+    function $(id) { return document.getElementById(id); }
+    function all(sel) { return Array.from(document.querySelectorAll(sel)); }
+    function toUnit(value, from, to) {
+      if (from === to) return Number(value);
+      return from === "kg" ? Number(value) * LB_PER_KG : Number(value) / LB_PER_KG;
+    }
+    function fmt(value, unit, digits = 2) {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return "0 " + unit;
+      const rounded = Math.abs(n - Math.round(n)) < 0.001 ? Math.round(n) : Number(n.toFixed(digits));
+      return rounded + " " + unit;
+    }
+    function toast(message) {
+      const t = $("toast");
+      t.textContent = message;
+      t.classList.add("show");
+      window.setTimeout(() => t.classList.remove("show"), 1800);
+    }
+    function activeEquipment(id = state.current.equipmentId) {
+      return state.equipment.find(e => e.id === id) || state.equipment[0];
+    }
+    function activeInventory(id = state.current.inventoryId) {
+      return state.inventories.find(i => i.id === id) || state.inventories[0];
+    }
+    function availablePlates(inventory, unit) {
+      return inventory.plates
+        .filter(p => p.status === "owned" || p.status === "meet" || p.status === "gym")
+        .map(p => ({ ...p, calcWeight: toUnit(p.weight, p.unit, unit) }))
+        .filter(p => p.quantity > 0 && p.calcWeight > 0)
+        .sort((a, b) => b.calcWeight - a.calcWeight);
+    }
+    function orderedPlates(plates, mode) {
+      const copy = [...plates];
+      if (mode === "preserve") copy.sort((a, b) => (a.calcWeight < 5) - (b.calcWeight < 5) || b.calcWeight - a.calcWeight);
+      else if (mode === "wagon") copy.sort((a, b) => Number((b.type || "").includes("Wagon")) - Number((a.type || "").includes("Wagon")) || b.calcWeight - a.calcWeight);
+      else if (mode === "competition") copy.sort((a, b) => (a.type || "").localeCompare(b.type || "") || b.calcWeight - a.calcWeight);
+      else copy.sort((a, b) => b.calcWeight - a.calcWeight);
+      return copy;
+    }
+    function calcLoad(target, unit, equipment, inventory, mode = "fastest") {
+      const empty = toUnit(equipment.emptyWeight, equipment.unit, unit);
+      const totalPosts = Math.max(2, Number(equipment.postsPerSide || 1) * 2);
+      const plateTotal = target - empty;
+      const warnings = [];
+      if (plateTotal < 0) warnings.push("Target is below empty implement weight.");
+      const perPost = Math.max(0, plateTotal / totalPosts);
+      const plates = orderedPlates(availablePlates(inventory, unit), mode);
+      const stack = [];
+      let remaining = perPost;
+      for (const p of plates) {
+        const maxPerPost = Math.floor(p.quantity / totalPosts);
+        if (maxPerPost <= 0) continue;
+        let count = Math.min(maxPerPost, Math.floor((remaining + 0.000001) / p.calcWeight));
+        if (mode === "fewest" && p.calcWeight < perPost * 0.08 && remaining > p.calcWeight * 2) count = 0;
+        if (count > 0) {
+          stack.push({ ...p, count });
+          remaining -= count * p.calcWeight;
+        }
+      }
+      remaining = Math.max(0, remaining);
+      const loadedPerPost = stack.reduce((sum, p) => sum + p.calcWeight * p.count, 0);
+      const actual = empty + loadedPerPost * totalPosts;
+      const allPlatesCount = stack.reduce((sum, p) => sum + p.count * totalPosts, 0);
+      const sleeveUsed = stack.reduce((sum, p) => sum + Number(p.thickness || 0) * p.count, 0);
+      const sleeveRemaining = Number(equipment.sleeveLength || 0) - sleeveUsed;
+      if (remaining > 0.001) warnings.push("Inventory cannot exactly load this target. Closest possible shown.");
+      if (sleeveRemaining < -0.001) warnings.push("Sleeve overflow: plates exceed available sleeve length.");
+      if (plateTotal / totalPosts !== Math.round((plateTotal / totalPosts) * 1000) / 1000) warnings.push("Per-post weight is fractional; verify plates and units.");
+      if (stack.length === 0 && plateTotal > 0) warnings.push("No usable plates available in this inventory.");
+      return { target, actual, empty, unit, equipment, inventory, mode, totalPosts, perPost, loadedPerPost, perSide: loadedPerPost * (totalPosts / 2), stack, remaining, allPlatesCount, sleeveUsed, sleeveRemaining, warnings };
+    }
+    function stackText(stack, multiplier = 1, unit = state.settings.unit) {
+      if (!stack.length) return "No plates";
+      return stack.map(p => (p.count * multiplier) + " x " + fmt(p.weight, p.unit, 3) + " " + p.type).join(", ");
+    }
+    function renderPlate(p, count = 1) {
+      const pieces = [];
+      const dia = Math.max(38, Math.min(112, Number(p.diameter || 17) * (p.unit === "kg" ? 2.25 : 4.8)));
+      const thick = Math.max(8, Math.min(34, Number(p.thickness || 1) * 11));
+      for (let i = 0; i < count; i++) {
+        pieces.push(`<div class="plate ${state.settings.colorMode === "patterns" ? "pattern" : ""}" title="${fmt(p.weight, p.unit, 3)} ${p.type}" style="--plate-dia:${dia}px;--plate-thick:${thick}px;--plate-fill:${colorMap[p.color] || colorMap.surface}"></div>`);
+      }
+      return pieces.join("");
+    }
+    function renderMainCalc(recordHistory = false) {
+      const target = Number($("targetWeight").value || 0);
+      const unit = $("unit").value;
+      const equipment = activeEquipment($("equipmentSelect").value);
+      const inventory = activeInventory($("inventorySelect").value);
+      const mode = $("mode").value;
+      state.current = { target, unit, equipmentId: equipment.id, inventoryId: inventory.id, mode };
+      state.settings.unit = unit;
+      const result = calcLoad(target, unit, equipment, inventory, mode);
+      $("metricTotal").textContent = fmt(result.actual, unit).replace(" " + unit, "");
+      $("metricPlates").textContent = String(result.allPlatesCount);
+      $("metricPerSide").textContent = fmt(result.perSide, unit).replace(" " + unit, "");
+      $("metricSleeve").textContent = Math.max(0, result.sleeveUsed).toFixed(2);
+      $("calcSubtitle").textContent = equipment.name + " | " + inventory.name;
+      $("warnings").innerHTML = result.warnings.length
+        ? result.warnings.map(w => `<div class="warning">${w}</div>`).join("")
+        : `<div class="confirm">Exact or closest safe load ready. Remaining sleeve: ${result.sleeveRemaining.toFixed(2)}</div>`;
+      renderVisual(result);
+      $("meetAttempt").textContent = fmt(result.actual, unit);
+      $("meetInstructions").innerHTML = `<strong>${equipment.name}</strong><br>${stackText(result.stack, 1, unit)} per post`;
+      if (recordHistory && target > 0) addHistory(result);
+      saveState();
+      renderStats();
+      return result;
+    }
+    function renderVisual(result) {
+      if (result.totalPosts === 2) {
+        const plates = result.stack.map(p => renderPlate(p, p.count)).join("");
+        $("barVisual").classList.remove("hidden");
+        $("barVisual").innerHTML = `<div class="bar-line" aria-label="Side view plate stack">
+          <div class="shaft"></div><div class="collar left"></div><div class="collar right"></div>
+          <div class="plates-side left">${plates}</div><div class="plates-side right">${plates}</div>
+        </div>
+        <div class="plate-labels">Per side: ${stackText(result.stack, 1, result.unit)}</div>`;
+      } else {
+        $("barVisual").classList.add("hidden");
+      }
+      const posts = [];
+      const sideNames = ["Left", "Right"];
+      for (let side = 0; side < 2; side++) {
+        for (let post = 0; post < result.totalPosts / 2; post++) {
+          posts.push(`<div class="post-card">
+            <div class="item-top"><h3>${sideNames[side]} post ${post + 1}</h3><span class="chip info">${fmt(result.loadedPerPost, result.unit)}</span></div>
+            <div class="post-stack"><div class="post-pin"></div>${result.stack.map(p => renderPlate(p, p.count)).join("")}</div>
+            <div class="plate-labels">${stackText(result.stack, 1, result.unit)}</div>
+          </div>`);
+        }
+      }
+      $("postVisual").innerHTML = posts.join("");
+    }
+    function addHistory(result) {
+      const last = state.history[0];
+      const entry = {
+        id: uid("hist"),
+        at: Date.now(),
+        target: result.target,
+        actual: result.actual,
+        unit: result.unit,
+        equipmentId: result.equipment.id,
+        equipmentName: result.equipment.name,
+        inventoryId: result.inventory.id,
+        stack: result.stack.map(p => ({ weight: p.weight, unit: p.unit, count: p.count, type: p.type }))
+      };
+      if (!last || last.target !== entry.target || last.equipmentId !== entry.equipmentId) {
+        state.history.unshift(entry);
+        state.history = state.history.slice(0, 80);
+      }
+    }
+    function renderSelects() {
+      const equipmentOptions = state.equipment
+        .slice()
+        .sort((a, b) => Number(b.favorite) - Number(a.favorite) || a.category.localeCompare(b.category) || a.name.localeCompare(b.name))
+        .map(e => `<option value="${e.id}">${e.favorite ? "* " : ""}${e.name}</option>`).join("");
+      ["equipmentSelect", "changeEquipment"].forEach(id => $(id).innerHTML = equipmentOptions);
+      const inventoryOptions = state.inventories.map(i => `<option value="${i.id}">${i.name}</option>`).join("");
+      ["inventorySelect", "changeInventory", "manageInventory"].forEach(id => $(id).innerHTML = inventoryOptions);
+      $("equipmentSelect").value = state.current.equipmentId;
+      $("inventorySelect").value = state.current.inventoryId;
+      $("changeEquipment").value = state.current.equipmentId;
+      $("changeInventory").value = state.current.inventoryId;
+      $("manageInventory").value = state.current.inventoryId;
+    }
+    function renderEquipment() {
+      $("equipmentList").innerHTML = state.equipment.map(e => `<div class="item">
+        <div class="item-top">
+          <div><h3>${e.favorite ? "* " : ""}${e.name}</h3><p>${e.category} | Empty ${fmt(e.emptyWeight, e.unit)} | ${e.postsPerSide || 1} post(s) per side</p></div>
+          <div class="chips"><span class="chip info">Sleeve ${e.sleeveLength}</span><span class="chip">${e.sleeveDiameter} dia</span></div>
+        </div>
+        <p>${e.notes || ""}</p>
+        <div class="toolbar"><button data-edit-eq="${e.id}">Edit</button><button data-load-eq="${e.id}">Load</button><button class="danger" data-del-eq="${e.id}">Delete</button></div>
+      </div>`).join("");
+    }
+    function renderInventory() {
+      const inv = activeInventory($("manageInventory").value || state.current.inventoryId);
+      $("manageInventoryName").value = inv.name;
+      $("plateTable").innerHTML = inv.plates.map(p => `<tr data-plate-id="${p.id}">
+        <td><input data-field="weight" type="number" step="0.001" value="${p.weight}"></td>
+        <td><select data-field="unit"><option ${p.unit === "lb" ? "selected" : ""}>lb</option><option ${p.unit === "kg" ? "selected" : ""}>kg</option></select></td>
+        <td><input data-field="diameter" type="number" step="0.01" value="${p.diameter}"></td>
+        <td><input data-field="thickness" type="number" step="0.01" value="${p.thickness}"></td>
+        <td><select data-field="color">${Object.keys(colorMap).map(c => `<option value="${c}" ${p.color === c ? "selected" : ""}>${c}</option>`).join("")}</select></td>
+        <td><input data-field="quantity" type="number" step="1" value="${p.quantity}"></td>
+        <td><select data-field="status">${["owned","missing","broken","reserved","meet","gym"].map(s => `<option ${p.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+        <td><input data-field="type" value="${p.type || ""}"></td>
+        <td><button class="danger" data-del-plate="${p.id}">Delete</button></td>
+      </tr>`).join("");
+    }
+    function renderFavorites() {
+      $("favoritesList").innerHTML = state.favorites.length ? state.favorites.map(f => {
+        const e = activeEquipment(f.equipmentId);
+        return `<div class="item">
+          <div class="item-top"><div><h3>${f.name}</h3><p>${fmt(f.target, f.unit)} | ${e.name}</p></div><span class="chip good">favorite</span></div>
+          <div class="toolbar"><button data-load-fav="${f.id}" class="primary">Load</button><button data-print-fav="${f.id}">Print Card</button><button class="danger" data-del-fav="${f.id}">Delete</button></div>
+        </div>`;
+      }).join("") : `<div class="notice">No favorites yet. Save one from the calculator.</div>`;
+      $("historyList").innerHTML = state.history.length ? state.history.slice(0, 20).map(h => `<div class="item">
+        <div class="item-top"><div><h3>${fmt(h.actual, h.unit)}</h3><p>${h.equipmentName} | ${new Date(h.at).toLocaleString()}</p></div><span class="chip">${h.stack.map(s => s.count + "x" + s.weight).join(" ")}</span></div>
+        <div class="toolbar"><button data-load-hist="${h.id}">Reload</button></div>
+      </div>`).join("") : `<div class="notice">History appears after calculations.</div>`;
+    }
+    function renderChangeMode() {
+      const cur = calcLoad(Number($("currentWeight").value || 0), state.settings.unit, activeEquipment($("changeEquipment").value), activeInventory($("changeInventory").value), state.current.mode);
+      const target = calcLoad(Number($("changeTargetWeight").value || 0), state.settings.unit, activeEquipment($("changeEquipment").value), activeInventory($("changeInventory").value), state.current.mode);
+      const curMap = stackMap(cur.stack);
+      const tarMap = stackMap(target.stack);
+      const keys = Array.from(new Set([...Object.keys(curMap), ...Object.keys(tarMap)]));
+      const remove = [];
+      const add = [];
+      for (const k of keys) {
+        const diff = (tarMap[k]?.count || 0) - (curMap[k]?.count || 0);
+        const item = tarMap[k] || curMap[k];
+        if (diff > 0) add.push(`${diff} per post x ${fmt(item.weight, item.unit, 3)} ${item.type}`);
+        if (diff < 0) remove.push(`${Math.abs(diff)} per post x ${fmt(item.weight, item.unit, 3)} ${item.type}`);
+      }
+      $("changeResult").innerHTML = `<div class="item"><h3 class="danger-text">Remove</h3><p class="plate-labels">${remove.join("<br>") || "Nothing"}</p></div>
+        <div class="item"><h3 class="success-text">Add</h3><p class="plate-labels">${add.join("<br>") || "Nothing"}</p></div>`;
+    }
+    function stackMap(stack) {
+      const map = {};
+      stack.forEach(p => map[p.weight + p.unit + p.type] = p);
+      return map;
+    }
+    function renderSessions() {
+      $("sessionCount").textContent = state.sessions.length + " entries";
+      $("sessionLog").innerHTML = state.sessions.length ? state.sessions.slice(0, 30).map(s => `<div class="item">
+        <div class="item-top"><div><h3>${s.exercise || "Session"}</h3><p>${fmt(s.weight, s.unit)} | ${s.sets || ""} | ${new Date(s.at).toLocaleString()}</p></div><span class="chip info">${s.equipmentName}</span></div>
+        <p>${s.notes || ""}</p>
+      </div>`).join("") : `<div class="notice">No session entries yet.</div>`;
+    }
+    function renderCompare() {
+      $("compareGrid").innerHTML = state.compare.map(id => {
+        const e = activeEquipment(id);
+        const result = calcLoad(state.current.target, state.current.unit, e, activeInventory(), state.current.mode);
+        return `<div class="item"><div class="item-top"><h3>${e.name}</h3><button data-remove-compare="${id}">Remove</button></div>
+          <p>${fmt(result.actual, result.unit)} actual | ${result.totalPosts} posts</p>
+          <div class="plate-labels">${stackText(result.stack, 1, result.unit)}</div>
+        </div>`;
+      }).join("") || `<div class="notice">Add implements above to compare loading side by side.</div>`;
+    }
+    function renderStats() {
+      const h = state.history;
+      $("statLoads").textContent = h.length;
+      $("statAverage").textContent = h.length ? fmt(h.reduce((s, x) => s + toUnit(x.actual, x.unit, state.settings.unit), 0) / h.length, state.settings.unit).replace(" " + state.settings.unit, "") : "0";
+      $("statTopWeight").textContent = topBy(h.map(x => Math.round(toUnit(x.actual, x.unit, state.settings.unit)))) || "0";
+      $("statTopEquipment").textContent = topBy(h.map(x => x.equipmentName)) || "-";
+      $("statsDetails").innerHTML = `<div class="item"><h3>Favorite lifts</h3><p>${state.favorites.map(f => f.name).join(", ") || "None"}</p></div>
+        <div class="item"><h3>Recently loaded implements</h3><p>${h.slice(0, 8).map(x => x.equipmentName).join(", ") || "None"}</p></div>`;
+    }
+    function topBy(values) {
+      const counts = {};
+      values.forEach(v => counts[v] = (counts[v] || 0) + 1);
+      return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
+    }
+    function renderAll() {
+      document.body.classList.toggle("large-mode", state.settings.largeMode);
+      $("targetWeight").value = state.current.target;
+      $("unit").value = state.current.unit || state.settings.unit;
+      $("mode").value = state.current.mode;
+      $("themeSelect").value = state.settings.theme;
+      $("colorMode").value = state.settings.colorMode;
+      $("defaultUnit").value = state.settings.unit;
+      renderSelects();
+      renderMainCalc(false);
+      renderEquipment();
+      renderInventory();
+      renderFavorites();
+      renderChangeMode();
+      renderSessions();
+      renderCompare();
+      renderStats();
+    }
+    function openEquipment(id) {
+      const e = id ? activeEquipment(id) : eq(uid("eq"), "Custom Implement", "Custom", 45, state.settings.unit, 14, 1.95, 1, "accent", false, "");
+      $("equipId").value = e.id;
+      $("equipName").value = e.name;
+      $("equipCategory").value = e.category;
+      $("equipWeight").value = e.emptyWeight;
+      $("equipUnit").value = e.unit;
+      $("equipSleeve").value = e.sleeveLength;
+      $("equipDiameter").value = e.sleeveDiameter;
+      $("equipPosts").value = e.postsPerSide || 1;
+      $("equipColor").value = e.color;
+      $("equipFavorite").value = String(Boolean(e.favorite));
+      $("equipNotes").value = e.notes || "";
+      $("equipmentModalTitle").textContent = id ? "Edit Equipment" : "New Equipment";
+      $("equipmentModal").showModal();
+    }
+    function applyTemplate(name) {
+      const matches = {
+        barbell: "std-45", farmers: "farmers", yoke: "yoke", frame: "frame", axle: "axle-55", log: "log-200"
+      };
+      const id = matches[name];
+      if (id) {
+        snapshot();
+        state.current.equipmentId = id;
+        $("equipmentSelect").value = id;
+        renderMainCalc(true);
+        toast("Template loaded");
+      }
+    }
+    function startTimer() {
+      if (!timerId) {
+        timerId = window.setInterval(() => {
+          timerRemaining = Math.max(0, timerRemaining - 1);
+          renderTimer();
+          if (timerRemaining === 0) {
+            pauseTimer();
+            $("flash").classList.add("on");
+            setTimeout(() => $("flash").classList.remove("on"), 450);
+          }
+        }, 1000);
+      }
+      $("timerStatus").textContent = $("timerMode").value + " running";
+    }
+    function pauseTimer() {
+      window.clearInterval(timerId);
+      timerId = null;
+      $("timerStatus").textContent = "Paused";
+    }
+    function resetTimer() {
+      pauseTimer();
+      timerRemaining = Number($("timerMinutes").value || 0) * 60 + Number($("timerSeconds").value || 0);
+      renderTimer();
+      $("timerStatus").textContent = "Ready";
+    }
+    function renderTimer() {
+      const m = Math.floor(timerRemaining / 60).toString().padStart(2, "0");
+      const s = (timerRemaining % 60).toString().padStart(2, "0");
+      $("timerDisplay").textContent = m + ":" + s;
+    }
+    function attachEvents() {
+      all("nav button").forEach(btn => btn.addEventListener("click", () => {
+        all("nav button").forEach(b => b.classList.remove("active"));
+        all(".tabs").forEach(t => t.classList.remove("active"));
+        btn.classList.add("active");
+        $("tab-" + btn.dataset.tab).classList.add("active");
+      }));
+      ["targetWeight", "unit", "equipmentSelect", "inventorySelect", "mode"].forEach(id => $(id).addEventListener("change", () => { snapshot(); renderMainCalc(true); }));
+      $("targetWeight").addEventListener("input", () => renderMainCalc(false));
+      all("[data-quick]").forEach(b => b.addEventListener("click", () => { snapshot(); $("targetWeight").value = b.dataset.quick; renderMainCalc(true); }));
+      all("[data-template]").forEach(b => b.addEventListener("click", () => applyTemplate(b.dataset.template)));
+      $("saveFavorite").addEventListener("click", () => {
+        snapshot();
+        const e = activeEquipment();
+        state.favorites.unshift(fav(fmt(state.current.target, state.current.unit) + " " + e.category, state.current.target, state.current.unit, e.id, state.current.inventoryId));
+        saveState(); renderFavorites(); toast("Favorite saved");
+      });
+      $("printSheet").addEventListener("click", () => window.print());
+      $("undoBtn").addEventListener("click", () => { if (undoStack.length) { redoStack.push(JSON.stringify(state)); restore(undoStack.pop()); } });
+      $("redoBtn").addEventListener("click", () => { if (redoStack.length) { undoStack.push(JSON.stringify(state)); restore(redoStack.pop()); } });
+      ["currentWeight", "changeTargetWeight", "changeEquipment", "changeInventory"].forEach(id => $(id).addEventListener("input", renderChangeMode));
+      $("confirmLoad").addEventListener("click", () => { $("flash").classList.add("on"); setTimeout(() => $("flash").classList.remove("on"), 450); toast("Load confirmed"); });
+      $("announceLoad").addEventListener("click", () => {
+        const result = renderMainCalc(false);
+        if ("speechSynthesis" in window) speechSynthesis.speak(new SpeechSynthesisUtterance(`${$("attemptLabel").value}. Load ${fmt(result.actual, result.unit)} on ${result.equipment.name}.`));
+      });
+      $("largeMode").addEventListener("click", () => { snapshot(); state.settings.largeMode = !state.settings.largeMode; saveState(); renderAll(); });
+      $("saveSession").addEventListener("click", () => {
+        snapshot();
+        const result = renderMainCalc(false);
+        state.sessions.unshift({ id: uid("sess"), at: Date.now(), exercise: $("sessionExercise").value, sets: $("sessionSets").value, notes: $("sessionNotes").value, weight: result.actual, unit: result.unit, equipmentName: result.equipment.name, stack: result.stack });
+        saveState(); renderSessions(); toast("Session saved");
+      });
+      $("clearSession").addEventListener("click", () => { $("sessionExercise").value = ""; $("sessionSets").value = ""; $("sessionNotes").value = ""; });
+      $("startTimer").addEventListener("click", startTimer);
+      $("pauseTimer").addEventListener("click", pauseTimer);
+      $("resetTimer").addEventListener("click", resetTimer);
+      ["timerMinutes", "timerSeconds"].forEach(id => $(id).addEventListener("change", resetTimer));
+      $("newEquipment").addEventListener("click", () => openEquipment());
+      $("saveEquipmentForm").addEventListener("click", e => {
+        e.preventDefault();
+        snapshot();
+        const id = $("equipId").value;
+        const next = eq(id, $("equipName").value, $("equipCategory").value, Number($("equipWeight").value || 0), $("equipUnit").value, Number($("equipSleeve").value || 0), Number($("equipDiameter").value || 0), Number($("equipPosts").value || 1), $("equipColor").value, $("equipFavorite").value === "true", $("equipNotes").value);
+        const idx = state.equipment.findIndex(x => x.id === id);
+        if (idx >= 0) state.equipment[idx] = next; else state.equipment.push(next);
+        $("equipmentModal").close();
+        saveState(); renderAll(); toast("Equipment saved");
+      });
+      $("equipmentList").addEventListener("click", e => {
+        const id = e.target.dataset.editEq || e.target.dataset.loadEq || e.target.dataset.delEq;
+        if (!id) return;
+        if (e.target.dataset.editEq) openEquipment(id);
+        if (e.target.dataset.loadEq) { snapshot(); state.current.equipmentId = id; renderAll(); toast("Equipment loaded"); }
+        if (e.target.dataset.delEq && confirm("Delete this equipment?")) { snapshot(); state.equipment = state.equipment.filter(x => x.id !== id); saveState(); renderAll(); }
+      });
+      $("resetEquipment").addEventListener("click", () => { if (confirm("Restore equipment presets? Custom equipment will be replaced.")) { snapshot(); state.equipment = clone(defaults.equipment); saveState(); renderAll(); } });
+      $("newInventory").addEventListener("click", () => { snapshot(); const next = inv(uid("inv"), "Custom Inventory", []); state.inventories.push(next); state.current.inventoryId = next.id; saveState(); renderAll(); });
+      $("addPlate").addEventListener("click", () => { snapshot(); activeInventory($("manageInventory").value).plates.push(plate(45, state.settings.unit, 17.7, 1, "surface", 2, "owned", "Custom")); saveState(); renderInventory(); });
+      $("manageInventory").addEventListener("change", renderInventory);
+      $("manageInventoryName").addEventListener("change", () => { snapshot(); activeInventory($("manageInventory").value).name = $("manageInventoryName").value; saveState(); renderAll(); });
+      $("plateTable").addEventListener("change", e => {
+        const row = e.target.closest("tr");
+        if (!row || !e.target.dataset.field) return;
+        snapshot();
+        const p = activeInventory($("manageInventory").value).plates.find(x => x.id === row.dataset.plateId);
+        p[e.target.dataset.field] = ["weight", "diameter", "thickness", "quantity"].includes(e.target.dataset.field) ? Number(e.target.value) : e.target.value;
+        saveState(); renderMainCalc(false);
+      });
+      $("plateTable").addEventListener("click", e => {
+        if (!e.target.dataset.delPlate) return;
+        snapshot();
+        const inv = activeInventory($("manageInventory").value);
+        inv.plates = inv.plates.filter(p => p.id !== e.target.dataset.delPlate);
+        saveState(); renderInventory(); renderMainCalc(false);
+      });
+      $("resetInventory").addEventListener("click", () => { if (confirm("Restore inventory presets? Custom inventories will be replaced.")) { snapshot(); state.inventories = clone(defaults.inventories); state.current.inventoryId = "competition"; saveState(); renderAll(); } });
+      $("favoritesList").addEventListener("click", e => {
+        const load = e.target.dataset.loadFav, del = e.target.dataset.delFav, print = e.target.dataset.printFav;
+        if (load) {
+          const f = state.favorites.find(x => x.id === load);
+          snapshot(); state.current = { ...state.current, target: f.target, unit: f.unit, equipmentId: f.equipmentId, inventoryId: f.inventoryId }; renderAll(); toast("Favorite loaded");
+        }
+        if (del) { snapshot(); state.favorites = state.favorites.filter(x => x.id !== del); saveState(); renderFavorites(); }
+        if (print) window.print();
+      });
+      $("historyList").addEventListener("click", e => {
+        if (!e.target.dataset.loadHist) return;
+        const h = state.history.find(x => x.id === e.target.dataset.loadHist);
+        snapshot(); state.current = { ...state.current, target: h.actual, unit: h.unit, equipmentId: h.equipmentId, inventoryId: h.inventoryId }; renderAll();
+      });
+      all("[data-compare]").forEach(b => b.addEventListener("click", () => {
+        const e = state.equipment.find(x => x.name === b.dataset.compare);
+        if (e && !state.compare.includes(e.id)) { snapshot(); state.compare.push(e.id); saveState(); renderCompare(); }
+      }));
+      $("clearCompare").addEventListener("click", () => { snapshot(); state.compare = []; saveState(); renderCompare(); });
+      $("compareGrid").addEventListener("click", e => { if (e.target.dataset.removeCompare) { snapshot(); state.compare = state.compare.filter(id => id !== e.target.dataset.removeCompare); saveState(); renderCompare(); } });
+      $("exportData").addEventListener("click", () => { $("backupBox").value = JSON.stringify(state, null, 2); toast("Backup JSON exported"); });
+      $("importData").addEventListener("click", () => {
+        try { snapshot(); state = { ...clone(defaults), ...JSON.parse($("backupBox").value) }; saveState(); renderAll(); toast("Imported"); }
+        catch { toast("Invalid JSON"); }
+      });
+      $("clearData").addEventListener("click", () => { if (confirm("Clear all app data from this browser?")) { localStorage.removeItem(STORAGE_KEY); state = clone(defaults); renderAll(); } });
+      ["themeSelect", "colorMode", "defaultUnit"].forEach(id => $(id).addEventListener("change", () => {
+        snapshot();
+        state.settings.theme = $("themeSelect").value;
+        state.settings.colorMode = $("colorMode").value;
+        state.settings.unit = $("defaultUnit").value;
+        if (state.settings.theme === "light") document.documentElement.setAttribute("data-theme", "light");
+        else document.documentElement.setAttribute("data-theme", "dark");
+        saveState(); renderAll();
+      }));
+      window.addEventListener("keydown", e => {
+        if (e.target.matches("input, textarea, select")) return;
+        if (e.key === "c") document.querySelector('[data-tab="calculator"]').click();
+        if (e.key === "m") document.querySelector('[data-tab="meet"]').click();
+        if (e.key === "f") $("saveFavorite").click();
+        if (e.key === "p") window.print();
+        if (e.ctrlKey && e.key.toLowerCase() === "z") $("undoBtn").click();
+        if (e.ctrlKey && e.key.toLowerCase() === "y") $("redoBtn").click();
+      });
+    }
+    attachEvents();
+    renderAll();
+    resetTimer();
+  </script>
+</body>
+</html>
