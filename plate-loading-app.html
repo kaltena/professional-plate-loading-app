@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -980,6 +980,7 @@
           <div class="toolbar">
             <button class="primary" id="exportData">Export Local Storage</button>
             <button id="importData">Import JSON</button>
+            <input id="importFile" class="sr-only" type="file" accept="application/json,.json" aria-label="Upload backup JSON file">
             <button class="danger" id="clearData">Clear App Data</button>
           </div>
           <label>Backup JSON
@@ -1044,91 +1045,1124 @@
       info: "var(--cp-link)",
       surface: "var(--cp-border-strong)"
     };
-    const defaults = {
-      settings: { unit: "lb", theme: "dark", colorMode: "color", largeMode: false },
-      current: { target: 315, equipmentId: "std-45", inventoryId: "competition", mode: "fastest" },
-      equipment: [
-        eq("std-20kg", "Standard Barbell - 20kg", "Standard Barbell", 20, "kg", 16.25, 1.95, 1, "accent", true, "IPF/IWF style 20kg bar."),
-        eq("std-45", "Standard Barbell", "Standard Barbell", 45, "lb", 16.25, 1.95, 1, "accent", true, "Classic 45 lb bar."),
-        eq("womens-15kg", "Women's Bar - 15kg", "Women's Bar", 15, "kg", 12.5, 1.95, 1, "info", false, "15kg bar."),
-        eq("womens-35", "Women's Bar - 35 lb", "Women's Bar", 35, "lb", 12.5, 1.95, 1, "info", false, "35 lb bar."),
-        eq("power", "Power Bar", "Power Bar", 45, "lb", 16.25, 1.95, 1, "accent", true, "Stiff power bar."),
-        eq("deadlift", "Deadlift Bar", "Deadlift Bar", 45, "lb", 15.5, 1.95, 1, "success", false, "Long flexible deadlift bar."),
-        eq("squat", "Squat Bar", "Squat Bar", 55, "lb", 16.25, 1.95, 1, "warning", false, "Meet squat bar."),
-        eq("ssb", "Safety Squat Bar", "Safety Squat Bar", 65, "lb", 14, 1.95, 1, "warning", true, "SSB with yoke handles."),
-        eq("buffalo", "Buffalo Bar", "Buffalo Bar", 55, "lb", 15, 1.95, 1, "info", false, "Cambered buffalo bar."),
-        eq("axle-45", "Axle Bar - 45 lb", "Axle Bar", 45, "lb", 14, 1.9, 1, "accent", false, "Strongman axle."),
-        eq("axle-55", "Axle Bar - 55 lb", "Axle Bar", 55, "lb", 14, 1.9, 1, "accent", true, "Common contest axle."),
-        eq("axle-65", "Axle Bar - 65 lb", "Axle Bar", 65, "lb", 14, 1.9, 1, "accent", false, "Heavy axle."),
-        eq("axle-80", "Axle Bar - 80 lb", "Axle Bar", 80, "lb", 14, 1.9, 1, "accent", false, "Heavy axle."),
-        eq("axle-125", "Axle Bar - 125 lb", "Axle Bar", 125, "lb", 13, 1.9, 1, "accent", false, "Massive axle."),
-        eq("trap", "Trap Bar", "Trap Bar", 60, "lb", 10, 1.95, 1, "success", false, "Open or closed trap bar."),
-        eq("farmers", "Farmer Handles", "Farmer Handles", 50, "lb", 11, 1.95, 1, "success", true, "Each side independently loaded."),
-        eq("yoke", "Yoke", "Yoke", 185, "lb", 12, 1.95, 2, "warning", true, "Two loading posts per side."),
-        eq("frame", "Deadlift Frame", "Deadlift Frame", 100, "lb", 12, 1.95, 2, "success", true, "Two posts per side, evenly distributed."),
-        eq("husafell", "Husafell Frame", "Husafell Frame", 150, "lb", 9, 1.95, 1, "warning", false, "Loadable carry frame."),
-        eq("silver", "Silver Dollar Deadlift", "Silver Dollar Deadlift", 100, "lb", 15, 1.95, 2, "info", true, "Elevated strongman deadlift setup."),
-        eq("log-180", "Log Press - 180 lb", "Log Press", 180, "lb", 10, 1.95, 1, "accent", false, "Heavy contest log."),
-        eq("log-200", "Log Press - 200 lb", "Log Press", 200, "lb", 10, 1.95, 1, "accent", true, "Contest log."),
-        eq("cdb-125", "Circus Dumbbell - 125 lb", "Circus Dumbbell", 125, "lb", 8, 1.95, 1, "info", false, "Preset shell weight.")
-      ],
-      inventories: [
-        inv("competition", "Competition Set", [
-          plate(55, "lb", 17.7, 1.05, "accent", 8, "owned", "Calibrated"),
-          plate(45, "lb", 17.7, 0.95, "info", 12, "owned", "Calibrated"),
-          plate(35, "lb", 15, 0.9, "warning", 4, "owned", "Steel"),
-          plate(25, "lb", 12.5, 0.75, "success", 6, "owned", "Steel"),
-          plate(15, "lb", 10.5, 0.65, "surface", 4, "owned", "Change"),
-          plate(10, "lb", 9, 0.55, "surface", 6, "owned", "Change"),
-          plate(5, "lb", 7.5, 0.45, "surface", 6, "owned", "Change"),
-          plate(2.5, "lb", 6, 0.35, "surface", 6, "owned", "Fractional"),
-          plate(1.25, "lb", 5, 0.3, "surface", 4, "owned", "Fractional")
-        ]),
-        inv("training", "Training Set", [
-          plate(45, "lb", 17.7, 1.4, "surface", 10, "owned", "Bumper"),
-          plate(35, "lb", 17, 1.25, "surface", 2, "owned", "Rubber"),
-          plate(25, "lb", 16, 1.1, "surface", 4, "owned", "Rubber"),
-          plate(10, "lb", 12, 0.8, "surface", 4, "owned", "Rubber"),
-          plate(5, "lb", 9, 0.5, "surface", 4, "owned", "Metal"),
-          plate(2.5, "lb", 7, 0.4, "surface", 4, "owned", "Metal")
-        ]),
-        inv("strongman", "Strongman Set", [
-          plate(70, "lb", 26, 2.5, "warning", 8, "owned", "13 inch Wagon Wheel"),
-          plate(90, "lb", 30, 2.8, "warning", 4, "owned", "15 inch Wagon Wheel"),
-          plate(100, "lb", 20, 1.4, "accent", 6, "owned", "Steel"),
-          plate(45, "lb", 17.7, 1.25, "surface", 20, "owned", "Steel"),
-          plate(25, "lb", 12, 0.9, "surface", 8, "owned", "Steel"),
-          plate(10, "lb", 9, 0.6, "surface", 8, "owned", "Metal"),
-          plate(5, "lb", 7, 0.45, "surface", 8, "owned", "Metal")
-        ]),
-        inv("kg", "Competition KG", [
-          plate(25, "kg", 45, 2.4, "accent", 10, "owned", "Calibrated"),
-          plate(20, "kg", 45, 2.2, "info", 8, "owned", "Calibrated"),
-          plate(15, "kg", 40, 1.9, "warning", 4, "owned", "Calibrated"),
-          plate(10, "kg", 32, 1.6, "success", 4, "owned", "Calibrated"),
-          plate(5, "kg", 26, 1.2, "surface", 4, "owned", "Change"),
-          plate(2.5, "kg", 21, 0.9, "surface", 4, "owned", "Change"),
-          plate(2, "kg", 19, 0.8, "surface", 4, "owned", "Change"),
-          plate(1.5, "kg", 17, 0.7, "surface", 4, "owned", "Change"),
-          plate(1, "kg", 15, 0.6, "surface", 4, "owned", "Change"),
-          plate(0.5, "kg", 13, 0.5, "surface", 4, "owned", "Change"),
-          plate(0.25, "kg", 11, 0.4, "surface", 4, "owned", "Fractional"),
-          plate(0.2, "kg", 10, 0.35, "surface", 4, "owned", "Fractional"),
-          plate(0.1, "kg", 9, 0.3, "surface", 4, "owned", "Fractional")
-        ])
-      ],
-      favorites: [
-        fav("315 Bench", 315, "lb", "std-45", "competition"),
-        fav("405 Squat", 405, "lb", "power", "competition"),
-        fav("585 Deadlift", 585, "lb", "deadlift", "competition"),
-        fav("300 Axle", 300, "lb", "axle-55", "strongman"),
-        fav("700 Frame", 700, "lb", "frame", "strongman"),
-        fav("850 Yoke", 850, "lb", "yoke", "strongman")
-      ],
-      history: [],
-      sessions: [],
-      compare: []
-    };
+    const defaults = JSON.parse(
+{
+    "settings":  {
+                     "unit":  "lb",
+                     "theme":  "dark",
+                     "colorMode":  "color",
+                     "largeMode":  false
+                 },
+    "current":  {
+                    "target":  225,
+                    "unit":  "lb",
+                    "equipmentId":  "log-180",
+                    "inventoryId":  "inv-1ybfjkxb",
+                    "mode":  "fastest"
+                },
+    "equipment":  [
+                      {
+                          "id":  "std-20kg",
+                          "name":  "Standard Barbell - 20kg",
+                          "category":  "Standard Barbell",
+                          "emptyWeight":  20,
+                          "unit":  "kg",
+                          "sleeveLength":  16.25,
+                          "sleeveDiameter":  1.95,
+                          "postsPerSide":  1,
+                          "color":  "accent",
+                          "favorite":  true,
+                          "notes":  "IPF/IWF style 20kg bar."
+                      },
+                      {
+                          "id":  "std-45",
+                          "name":  "Standard Barbell",
+                          "category":  "Standard Barbell",
+                          "emptyWeight":  45,
+                          "unit":  "lb",
+                          "sleeveLength":  16.25,
+                          "sleeveDiameter":  1.95,
+                          "postsPerSide":  1,
+                          "color":  "accent",
+                          "favorite":  true,
+                          "notes":  "Classic 45 lb bar."
+                      },
+                      {
+                          "id":  "deadlift",
+                          "name":  "Deadlift Bar",
+                          "category":  "Deadlift Bar",
+                          "emptyWeight":  45,
+                          "unit":  "lb",
+                          "sleeveLength":  15.5,
+                          "sleeveDiameter":  1.95,
+                          "postsPerSide":  1,
+                          "color":  "success",
+                          "favorite":  false,
+                          "notes":  "Long flexible deadlift bar."
+                      },
+                      {
+                          "id":  "squat",
+                          "name":  "Squat Bar",
+                          "category":  "Squat Bar",
+                          "emptyWeight":  55,
+                          "unit":  "lb",
+                          "sleeveLength":  16.25,
+                          "sleeveDiameter":  1.95,
+                          "postsPerSide":  1,
+                          "color":  "warning",
+                          "favorite":  false,
+                          "notes":  "Meet squat bar."
+                      },
+                      {
+                          "id":  "ssb",
+                          "name":  "Safety Squat Bar-65#",
+                          "category":  "Safety Squat Bar",
+                          "emptyWeight":  65,
+                          "unit":  "lb",
+                          "sleeveLength":  14,
+                          "sleeveDiameter":  1.95,
+                          "postsPerSide":  1,
+                          "color":  "warning",
+                          "favorite":  true,
+                          "notes":  "SSB with yoke handles."
+                      },
+                      {
+                          "id":  "buffalo",
+                          "name":  "Buffalo Bar",
+                          "category":  "Buffalo Bar",
+                          "emptyWeight":  55,
+                          "unit":  "lb",
+                          "sleeveLength":  15,
+                          "sleeveDiameter":  1.95,
+                          "postsPerSide":  1,
+                          "color":  "info",
+                          "favorite":  false,
+                          "notes":  "Cambered buffalo bar."
+                      },
+                      {
+                          "id":  "axle-45",
+                          "name":  "Axle Bar - 25 lb",
+                          "category":  "Axle Bar",
+                          "emptyWeight":  25,
+                          "unit":  "lb",
+                          "sleeveLength":  14,
+                          "sleeveDiameter":  1.9,
+                          "postsPerSide":  1,
+                          "color":  "accent",
+                          "favorite":  false,
+                          "notes":  "Strongman axle."
+                      },
+                      {
+                          "id":  "axle-55",
+                          "name":  "Axle Bar - 55 lb",
+                          "category":  "Axle Bar",
+                          "emptyWeight":  55,
+                          "unit":  "lb",
+                          "sleeveLength":  14,
+                          "sleeveDiameter":  1.9,
+                          "postsPerSide":  1,
+                          "color":  "accent",
+                          "favorite":  true,
+                          "notes":  "Common contest axle."
+                      },
+                      {
+                          "id":  "trap",
+                          "name":  "Trap Bar-65#",
+                          "category":  "Trap Bar",
+                          "emptyWeight":  65,
+                          "unit":  "lb",
+                          "sleeveLength":  10,
+                          "sleeveDiameter":  1.95,
+                          "postsPerSide":  1,
+                          "color":  "success",
+                          "favorite":  false,
+                          "notes":  "Open or closed trap bar."
+                      },
+                      {
+                          "id":  "farmers",
+                          "name":  "Farmer Handles",
+                          "category":  "Farmer Handles",
+                          "emptyWeight":  45,
+                          "unit":  "lb",
+                          "sleeveLength":  11,
+                          "sleeveDiameter":  1.95,
+                          "postsPerSide":  2,
+                          "color":  "success",
+                          "favorite":  true,
+                          "notes":  "Each side independently loaded."
+                      },
+                      {
+                          "id":  "yoke",
+                          "name":  "Yoke",
+                          "category":  "Yoke",
+                          "emptyWeight":  185,
+                          "unit":  "lb",
+                          "sleeveLength":  12,
+                          "sleeveDiameter":  1.95,
+                          "postsPerSide":  2,
+                          "color":  "warning",
+                          "favorite":  true,
+                          "notes":  "Two loading posts per side."
+                      },
+                      {
+                          "id":  "frame",
+                          "name":  "Deadlift Frame",
+                          "category":  "Deadlift Frame",
+                          "emptyWeight":  120,
+                          "unit":  "lb",
+                          "sleeveLength":  12,
+                          "sleeveDiameter":  1.95,
+                          "postsPerSide":  2,
+                          "color":  "success",
+                          "favorite":  true,
+                          "notes":  "Two posts per side, evenly distributed."
+                      },
+                      {
+                          "id":  "husafell",
+                          "name":  "Husafell Frame-100#",
+                          "category":  "Husafell Frame",
+                          "emptyWeight":  100,
+                          "unit":  "lb",
+                          "sleeveLength":  9,
+                          "sleeveDiameter":  1.95,
+                          "postsPerSide":  1,
+                          "color":  "warning",
+                          "favorite":  false,
+                          "notes":  "Loadable carry frame."
+                      },
+                      {
+                          "id":  "silver",
+                          "name":  "Silver Dollar Deadlift-100#",
+                          "category":  "Silver Dollar Deadlift",
+                          "emptyWeight":  100,
+                          "unit":  "lb",
+                          "sleeveLength":  15,
+                          "sleeveDiameter":  1.95,
+                          "postsPerSide":  1,
+                          "color":  "info",
+                          "favorite":  true,
+                          "notes":  "Elevated strongman deadlift setup."
+                      },
+                      {
+                          "id":  "log-180",
+                          "name":  "Log Press - 95 lb",
+                          "category":  "Log Press",
+                          "emptyWeight":  95,
+                          "unit":  "lb",
+                          "sleeveLength":  10,
+                          "sleeveDiameter":  1.95,
+                          "postsPerSide":  1,
+                          "color":  "accent",
+                          "favorite":  true,
+                          "notes":  "Heavy contest log."
+                      },
+                      {
+                          "id":  "log-200",
+                          "name":  "Log Press - 150 lb",
+                          "category":  "Log Press",
+                          "emptyWeight":  150,
+                          "unit":  "lb",
+                          "sleeveLength":  10,
+                          "sleeveDiameter":  1.95,
+                          "postsPerSide":  1,
+                          "color":  "accent",
+                          "favorite":  false,
+                          "notes":  "Contest log."
+                      },
+                      {
+                          "id":  "cdb-125",
+                          "name":  "Circus Dumbbell - 125 lb",
+                          "category":  "Circus Dumbbell",
+                          "emptyWeight":  125,
+                          "unit":  "lb",
+                          "sleeveLength":  8,
+                          "sleeveDiameter":  1.95,
+                          "postsPerSide":  1,
+                          "color":  "info",
+                          "favorite":  false,
+                          "notes":  "Preset shell weight."
+                      },
+                      {
+                          "id":  "eq-nl5e7z9l",
+                          "name":  "Frame DL - 315lb",
+                          "category":  "Deadlift Frame",
+                          "emptyWeight":  315,
+                          "unit":  "lb",
+                          "sleeveLength":  14,
+                          "sleeveDiameter":  1.95,
+                          "postsPerSide":  2,
+                          "color":  "accent",
+                          "favorite":  false,
+                          "notes":  ""
+                      },
+                      {
+                          "id":  "eq-rt1wrno7",
+                          "name":  "Farmers Handles - 25#",
+                          "category":  "Farmer Handles",
+                          "emptyWeight":  25,
+                          "unit":  "lb",
+                          "sleeveLength":  14,
+                          "sleeveDiameter":  1.95,
+                          "postsPerSide":  2,
+                          "color":  "accent",
+                          "favorite":  false,
+                          "notes":  ""
+                      }
+                  ],
+    "inventories":  [
+                        {
+                            "id":  "competition",
+                            "name":  "Competition Set",
+                            "plates":  [
+                                           {
+                                               "id":  "plate-rm231i6n",
+                                               "weight":  55,
+                                               "unit":  "lb",
+                                               "diameter":  17.7,
+                                               "thickness":  1.05,
+                                               "color":  "accent",
+                                               "quantity":  8,
+                                               "status":  "owned",
+                                               "type":  "Calibrated"
+                                           },
+                                           {
+                                               "id":  "plate-i93th27g",
+                                               "weight":  45,
+                                               "unit":  "lb",
+                                               "diameter":  17.7,
+                                               "thickness":  0.95,
+                                               "color":  "info",
+                                               "quantity":  12,
+                                               "status":  "owned",
+                                               "type":  "Calibrated"
+                                           },
+                                           {
+                                               "id":  "plate-rugv4o0u",
+                                               "weight":  35,
+                                               "unit":  "lb",
+                                               "diameter":  15,
+                                               "thickness":  0.9,
+                                               "color":  "warning",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Steel"
+                                           },
+                                           {
+                                               "id":  "plate-49cjo8t3",
+                                               "weight":  25,
+                                               "unit":  "lb",
+                                               "diameter":  12.5,
+                                               "thickness":  0.75,
+                                               "color":  "success",
+                                               "quantity":  6,
+                                               "status":  "owned",
+                                               "type":  "Steel"
+                                           },
+                                           {
+                                               "id":  "plate-tl5ivev2",
+                                               "weight":  15,
+                                               "unit":  "lb",
+                                               "diameter":  10.5,
+                                               "thickness":  0.65,
+                                               "color":  "surface",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Change"
+                                           },
+                                           {
+                                               "id":  "plate-8lqxvy0k",
+                                               "weight":  10,
+                                               "unit":  "lb",
+                                               "diameter":  9,
+                                               "thickness":  0.55,
+                                               "color":  "surface",
+                                               "quantity":  6,
+                                               "status":  "owned",
+                                               "type":  "Change"
+                                           },
+                                           {
+                                               "id":  "plate-2j8ng77w",
+                                               "weight":  5,
+                                               "unit":  "lb",
+                                               "diameter":  7.5,
+                                               "thickness":  0.45,
+                                               "color":  "surface",
+                                               "quantity":  6,
+                                               "status":  "owned",
+                                               "type":  "Change"
+                                           },
+                                           {
+                                               "id":  "plate-8heeb0fa",
+                                               "weight":  2.5,
+                                               "unit":  "lb",
+                                               "diameter":  6,
+                                               "thickness":  0.35,
+                                               "color":  "surface",
+                                               "quantity":  6,
+                                               "status":  "owned",
+                                               "type":  "Fractional"
+                                           },
+                                           {
+                                               "id":  "plate-wz2fpy6f",
+                                               "weight":  1.25,
+                                               "unit":  "lb",
+                                               "diameter":  5,
+                                               "thickness":  0.3,
+                                               "color":  "surface",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Fractional"
+                                           }
+                                       ]
+                        },
+                        {
+                            "id":  "training",
+                            "name":  "Training Set",
+                            "plates":  [
+                                           {
+                                               "id":  "plate-73e8taa2",
+                                               "weight":  45,
+                                               "unit":  "lb",
+                                               "diameter":  17.7,
+                                               "thickness":  1.4,
+                                               "color":  "surface",
+                                               "quantity":  10,
+                                               "status":  "owned",
+                                               "type":  "Bumper"
+                                           },
+                                           {
+                                               "id":  "plate-l3kot0ky",
+                                               "weight":  35,
+                                               "unit":  "lb",
+                                               "diameter":  17,
+                                               "thickness":  1.25,
+                                               "color":  "surface",
+                                               "quantity":  2,
+                                               "status":  "owned",
+                                               "type":  "Rubber"
+                                           },
+                                           {
+                                               "id":  "plate-jhqhs22l",
+                                               "weight":  25,
+                                               "unit":  "lb",
+                                               "diameter":  16,
+                                               "thickness":  1.1,
+                                               "color":  "surface",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Rubber"
+                                           },
+                                           {
+                                               "id":  "plate-cv858qqs",
+                                               "weight":  10,
+                                               "unit":  "lb",
+                                               "diameter":  12,
+                                               "thickness":  0.8,
+                                               "color":  "surface",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Rubber"
+                                           },
+                                           {
+                                               "id":  "plate-xiiiva3l",
+                                               "weight":  5,
+                                               "unit":  "lb",
+                                               "diameter":  9,
+                                               "thickness":  0.5,
+                                               "color":  "surface",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Metal"
+                                           },
+                                           {
+                                               "id":  "plate-yca2a4x2",
+                                               "weight":  2.5,
+                                               "unit":  "lb",
+                                               "diameter":  7,
+                                               "thickness":  0.4,
+                                               "color":  "surface",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Metal"
+                                           }
+                                       ]
+                        },
+                        {
+                            "id":  "strongman",
+                            "name":  "Strongman Set",
+                            "plates":  [
+                                           {
+                                               "id":  "plate-17c050tx",
+                                               "weight":  70,
+                                               "unit":  "lb",
+                                               "diameter":  26,
+                                               "thickness":  2.5,
+                                               "color":  "warning",
+                                               "quantity":  2,
+                                               "status":  "owned",
+                                               "type":  "13 inch Wagon Wheel"
+                                           },
+                                           {
+                                               "id":  "plate-y0d390ys",
+                                               "weight":  90,
+                                               "unit":  "lb",
+                                               "diameter":  30,
+                                               "thickness":  2.8,
+                                               "color":  "warning",
+                                               "quantity":  0,
+                                               "status":  "owned",
+                                               "type":  "15 inch Wagon Wheel"
+                                           },
+                                           {
+                                               "id":  "plate-9wo3vmjz",
+                                               "weight":  100,
+                                               "unit":  "lb",
+                                               "diameter":  20,
+                                               "thickness":  1.4,
+                                               "color":  "accent",
+                                               "quantity":  0,
+                                               "status":  "owned",
+                                               "type":  "Steel"
+                                           },
+                                           {
+                                               "id":  "plate-k4opc4v5",
+                                               "weight":  45,
+                                               "unit":  "lb",
+                                               "diameter":  17.7,
+                                               "thickness":  1.25,
+                                               "color":  "surface",
+                                               "quantity":  20,
+                                               "status":  "owned",
+                                               "type":  "Steel"
+                                           },
+                                           {
+                                               "id":  "plate-f0ipnxkh",
+                                               "weight":  25,
+                                               "unit":  "lb",
+                                               "diameter":  12,
+                                               "thickness":  0.9,
+                                               "color":  "surface",
+                                               "quantity":  10,
+                                               "status":  "owned",
+                                               "type":  "Steel"
+                                           },
+                                           {
+                                               "id":  "plate-hccx62si",
+                                               "weight":  10,
+                                               "unit":  "lb",
+                                               "diameter":  9,
+                                               "thickness":  0.6,
+                                               "color":  "surface",
+                                               "quantity":  8,
+                                               "status":  "owned",
+                                               "type":  "Metal"
+                                           },
+                                           {
+                                               "id":  "plate-cmu4dn04",
+                                               "weight":  5,
+                                               "unit":  "lb",
+                                               "diameter":  7,
+                                               "thickness":  0.45,
+                                               "color":  "surface",
+                                               "quantity":  8,
+                                               "status":  "owned",
+                                               "type":  "Metal"
+                                           },
+                                           {
+                                               "id":  "plate-kdoidtrx",
+                                               "weight":  2.5,
+                                               "unit":  "lb",
+                                               "diameter":  5,
+                                               "thickness":  0.45,
+                                               "color":  "surface",
+                                               "quantity":  6,
+                                               "status":  "owned",
+                                               "type":  "Metal"
+                                           }
+                                       ]
+                        },
+                        {
+                            "id":  "kg",
+                            "name":  "Competition KG",
+                            "plates":  [
+                                           {
+                                               "id":  "plate-otimeukc",
+                                               "weight":  25,
+                                               "unit":  "kg",
+                                               "diameter":  45,
+                                               "thickness":  2.4,
+                                               "color":  "accent",
+                                               "quantity":  10,
+                                               "status":  "owned",
+                                               "type":  "Calibrated"
+                                           },
+                                           {
+                                               "id":  "plate-a3fr17hw",
+                                               "weight":  20,
+                                               "unit":  "kg",
+                                               "diameter":  45,
+                                               "thickness":  2.2,
+                                               "color":  "info",
+                                               "quantity":  8,
+                                               "status":  "owned",
+                                               "type":  "Calibrated"
+                                           },
+                                           {
+                                               "id":  "plate-vklofox5",
+                                               "weight":  15,
+                                               "unit":  "kg",
+                                               "diameter":  40,
+                                               "thickness":  1.9,
+                                               "color":  "warning",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Calibrated"
+                                           },
+                                           {
+                                               "id":  "plate-30gl3d62",
+                                               "weight":  10,
+                                               "unit":  "kg",
+                                               "diameter":  32,
+                                               "thickness":  1.6,
+                                               "color":  "success",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Calibrated"
+                                           },
+                                           {
+                                               "id":  "plate-gh3731k8",
+                                               "weight":  5,
+                                               "unit":  "kg",
+                                               "diameter":  26,
+                                               "thickness":  1.2,
+                                               "color":  "surface",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Change"
+                                           },
+                                           {
+                                               "id":  "plate-0s7qddrl",
+                                               "weight":  2.5,
+                                               "unit":  "kg",
+                                               "diameter":  21,
+                                               "thickness":  0.9,
+                                               "color":  "surface",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Change"
+                                           },
+                                           {
+                                               "id":  "plate-04qfu01k",
+                                               "weight":  2,
+                                               "unit":  "kg",
+                                               "diameter":  19,
+                                               "thickness":  0.8,
+                                               "color":  "surface",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Change"
+                                           },
+                                           {
+                                               "id":  "plate-rjmiq8y1",
+                                               "weight":  1.5,
+                                               "unit":  "kg",
+                                               "diameter":  17,
+                                               "thickness":  0.7,
+                                               "color":  "surface",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Change"
+                                           },
+                                           {
+                                               "id":  "plate-0k786dne",
+                                               "weight":  1,
+                                               "unit":  "kg",
+                                               "diameter":  15,
+                                               "thickness":  0.6,
+                                               "color":  "surface",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Change"
+                                           },
+                                           {
+                                               "id":  "plate-lgle8ovh",
+                                               "weight":  0.5,
+                                               "unit":  "kg",
+                                               "diameter":  13,
+                                               "thickness":  0.5,
+                                               "color":  "surface",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Change"
+                                           },
+                                           {
+                                               "id":  "plate-33npb8uk",
+                                               "weight":  0.25,
+                                               "unit":  "kg",
+                                               "diameter":  11,
+                                               "thickness":  0.4,
+                                               "color":  "surface",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Fractional"
+                                           },
+                                           {
+                                               "id":  "plate-uux4fq75",
+                                               "weight":  0.2,
+                                               "unit":  "kg",
+                                               "diameter":  10,
+                                               "thickness":  0.35,
+                                               "color":  "surface",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Fractional"
+                                           },
+                                           {
+                                               "id":  "plate-jw5fz391",
+                                               "weight":  0.1,
+                                               "unit":  "kg",
+                                               "diameter":  9,
+                                               "thickness":  0.3,
+                                               "color":  "surface",
+                                               "quantity":  4,
+                                               "status":  "owned",
+                                               "type":  "Fractional"
+                                           }
+                                       ]
+                        },
+                        {
+                            "id":  "inv-1ybfjkxb",
+                            "name":  "Log Press Plates",
+                            "plates":  [
+                                           {
+                                               "id":  "plate-7y1dwfbn",
+                                               "weight":  25,
+                                               "unit":  "lb",
+                                               "diameter":  17.7,
+                                               "thickness":  1,
+                                               "color":  "surface",
+                                               "quantity":  10,
+                                               "status":  "owned",
+                                               "type":  "Steel"
+                                           },
+                                           {
+                                               "id":  "plate-al0m0o4z",
+                                               "weight":  10,
+                                               "unit":  "lb",
+                                               "diameter":  17.7,
+                                               "thickness":  1,
+                                               "color":  "surface",
+                                               "quantity":  10,
+                                               "status":  "owned",
+                                               "type":  "Steel"
+                                           },
+                                           {
+                                               "id":  "plate-nw7k402y",
+                                               "weight":  5,
+                                               "unit":  "lb",
+                                               "diameter":  17.7,
+                                               "thickness":  1,
+                                               "color":  "surface",
+                                               "quantity":  10,
+                                               "status":  "owned",
+                                               "type":  "Steel"
+                                           },
+                                           {
+                                               "id":  "plate-9dnjl47o",
+                                               "weight":  2.5,
+                                               "unit":  "lb",
+                                               "diameter":  17.7,
+                                               "thickness":  1,
+                                               "color":  "surface",
+                                               "quantity":  10,
+                                               "status":  "owned",
+                                               "type":  "Steel"
+                                           }
+                                       ]
+                        }
+                    ],
+    "favorites":  [
+                      {
+                          "id":  "fav-brjmsx54",
+                          "name":  "225 lb Log Press",
+                          "target":  225,
+                          "unit":  "lb",
+                          "equipmentId":  "log-180",
+                          "inventoryId":  "inv-1ybfjkxb",
+                          "createdAt":  1782523507847
+                      },
+                      {
+                          "id":  "fav-ejsh9xlh",
+                          "name":  "315 Bench",
+                          "target":  315,
+                          "unit":  "lb",
+                          "equipmentId":  "std-45",
+                          "inventoryId":  "competition",
+                          "createdAt":  1782522209157
+                      },
+                      {
+                          "id":  "fav-5eo4vb8e",
+                          "name":  "405 Squat",
+                          "target":  405,
+                          "unit":  "lb",
+                          "equipmentId":  "power",
+                          "inventoryId":  "competition",
+                          "createdAt":  1782522209157
+                      },
+                      {
+                          "id":  "fav-p03ni3bb",
+                          "name":  "585 Deadlift",
+                          "target":  585,
+                          "unit":  "lb",
+                          "equipmentId":  "deadlift",
+                          "inventoryId":  "competition",
+                          "createdAt":  1782522209157
+                      },
+                      {
+                          "id":  "fav-6ktojtxo",
+                          "name":  "300 Axle",
+                          "target":  300,
+                          "unit":  "lb",
+                          "equipmentId":  "axle-55",
+                          "inventoryId":  "strongman",
+                          "createdAt":  1782522209157
+                      },
+                      {
+                          "id":  "fav-rcnck00k",
+                          "name":  "700 Frame",
+                          "target":  700,
+                          "unit":  "lb",
+                          "equipmentId":  "frame",
+                          "inventoryId":  "strongman",
+                          "createdAt":  1782522209157
+                      },
+                      {
+                          "id":  "fav-14zferz1",
+                          "name":  "850 Yoke",
+                          "target":  850,
+                          "unit":  "lb",
+                          "equipmentId":  "yoke",
+                          "inventoryId":  "strongman",
+                          "createdAt":  1782522209157
+                      }
+                  ],
+    "history":  [
+                    {
+                        "id":  "hist-8v0rywn2",
+                        "at":  1782523504759,
+                        "target":  225,
+                        "actual":  225,
+                        "unit":  "lb",
+                        "equipmentId":  "log-180",
+                        "equipmentName":  "Log Press - 95 lb",
+                        "inventoryId":  "inv-1ybfjkxb",
+                        "stack":  [
+                                      {
+                                          "weight":  25,
+                                          "unit":  "lb",
+                                          "count":  2,
+                                          "type":  "Steel"
+                                      },
+                                      {
+                                          "weight":  10,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Steel"
+                                      },
+                                      {
+                                          "weight":  5,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Steel"
+                                      }
+                                  ]
+                    },
+                    {
+                        "id":  "hist-a20o12ed",
+                        "at":  1782523498517,
+                        "target":  225,
+                        "actual":  225,
+                        "unit":  "lb",
+                        "equipmentId":  "log-200",
+                        "equipmentName":  "Log Press - 150 lb",
+                        "inventoryId":  "inv-1ybfjkxb",
+                        "stack":  [
+                                      {
+                                          "weight":  25,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Steel"
+                                      },
+                                      {
+                                          "weight":  10,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Steel"
+                                      },
+                                      {
+                                          "weight":  2.5,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Steel"
+                                      }
+                                  ]
+                    },
+                    {
+                        "id":  "hist-vinhyjz7",
+                        "at":  1782523169763,
+                        "target":  225,
+                        "actual":  225,
+                        "unit":  "lb",
+                        "equipmentId":  "log-180",
+                        "equipmentName":  "Log Press - 95 lb",
+                        "inventoryId":  "strongman",
+                        "stack":  [
+                                      {
+                                          "weight":  45,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Steel"
+                                      },
+                                      {
+                                          "weight":  10,
+                                          "unit":  "lb",
+                                          "count":  2,
+                                          "type":  "Metal"
+                                      }
+                                  ]
+                    },
+                    {
+                        "id":  "hist-ltilfk9c",
+                        "at":  1782523151867,
+                        "target":  225,
+                        "actual":  225,
+                        "unit":  "lb",
+                        "equipmentId":  "axle-55",
+                        "equipmentName":  "Axle Bar - 55 lb",
+                        "inventoryId":  "strongman",
+                        "stack":  [
+                                      {
+                                          "weight":  70,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "13 inch Wagon Wheel"
+                                      },
+                                      {
+                                          "weight":  10,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Metal"
+                                      },
+                                      {
+                                          "weight":  5,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Metal"
+                                      }
+                                  ]
+                    },
+                    {
+                        "id":  "hist-rbx11p7d",
+                        "at":  1782523061476,
+                        "target":  585,
+                        "actual":  585,
+                        "unit":  "lb",
+                        "equipmentId":  "axle-55",
+                        "equipmentName":  "Axle Bar - 55 lb",
+                        "inventoryId":  "strongman",
+                        "stack":  [
+                                      {
+                                          "weight":  70,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "13 inch Wagon Wheel"
+                                      },
+                                      {
+                                          "weight":  45,
+                                          "unit":  "lb",
+                                          "count":  4,
+                                          "type":  "Steel"
+                                      },
+                                      {
+                                          "weight":  10,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Metal"
+                                      },
+                                      {
+                                          "weight":  5,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Metal"
+                                      }
+                                  ]
+                    },
+                    {
+                        "id":  "hist-awqc69sf",
+                        "at":  1782522762757,
+                        "target":  515,
+                        "actual":  515,
+                        "unit":  "lb",
+                        "equipmentId":  "axle-55",
+                        "equipmentName":  "Axle Bar - 55 lb",
+                        "inventoryId":  "strongman",
+                        "stack":  [
+                                      {
+                                          "weight":  100,
+                                          "unit":  "lb",
+                                          "count":  2,
+                                          "type":  "Steel"
+                                      },
+                                      {
+                                          "weight":  25,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Steel"
+                                      },
+                                      {
+                                          "weight":  5,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Metal"
+                                      }
+                                  ]
+                    },
+                    {
+                        "id":  "hist-d6ohrjnc",
+                        "at":  1782522613969,
+                        "target":  515,
+                        "actual":  515,
+                        "unit":  "lb",
+                        "equipmentId":  "eq-nl5e7z9l",
+                        "equipmentName":  "Frame DL - 315lb",
+                        "inventoryId":  "competition",
+                        "stack":  [
+                                      {
+                                          "weight":  45,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Calibrated"
+                                      },
+                                      {
+                                          "weight":  5,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Change"
+                                      }
+                                  ]
+                    },
+                    {
+                        "id":  "hist-f6fvz0a8",
+                        "at":  1782522599897,
+                        "target":  315,
+                        "actual":  315,
+                        "unit":  "lb",
+                        "equipmentId":  "eq-nl5e7z9l",
+                        "equipmentName":  "Frame DL - 315lb",
+                        "inventoryId":  "competition",
+                        "stack":  [
+
+                                  ]
+                    },
+                    {
+                        "id":  "hist-az5us7yf",
+                        "at":  1782522231208,
+                        "target":  315,
+                        "actual":  315,
+                        "unit":  "lb",
+                        "equipmentId":  "yoke",
+                        "equipmentName":  "Yoke",
+                        "inventoryId":  "competition",
+                        "stack":  [
+                                      {
+                                          "weight":  25,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Steel"
+                                      },
+                                      {
+                                          "weight":  5,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Change"
+                                      },
+                                      {
+                                          "weight":  2.5,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Fractional"
+                                      }
+                                  ]
+                    },
+                    {
+                        "id":  "hist-ot467lk7",
+                        "at":  1782522226874,
+                        "target":  315,
+                        "actual":  315,
+                        "unit":  "lb",
+                        "equipmentId":  "farmers",
+                        "equipmentName":  "Farmer Handles",
+                        "inventoryId":  "competition",
+                        "stack":  [
+                                      {
+                                          "weight":  55,
+                                          "unit":  "lb",
+                                          "count":  2,
+                                          "type":  "Calibrated"
+                                      },
+                                      {
+                                          "weight":  15,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Change"
+                                      },
+                                      {
+                                          "weight":  5,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Change"
+                                      },
+                                      {
+                                          "weight":  2.5,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Fractional"
+                                      }
+                                  ]
+                    },
+                    {
+                        "id":  "hist-fz1u3h2p",
+                        "at":  1782522225099,
+                        "target":  315,
+                        "actual":  315,
+                        "unit":  "lb",
+                        "equipmentId":  "std-45",
+                        "equipmentName":  "Standard Barbell",
+                        "inventoryId":  "competition",
+                        "stack":  [
+                                      {
+                                          "weight":  55,
+                                          "unit":  "lb",
+                                          "count":  2,
+                                          "type":  "Calibrated"
+                                      },
+                                      {
+                                          "weight":  25,
+                                          "unit":  "lb",
+                                          "count":  1,
+                                          "type":  "Steel"
+                                      }
+                                  ]
+                    }
+                ],
+    "sessions":  [
+
+                 ],
+    "compare":  [
+
+                ]
+}
+    );
     let state = loadState();
     let undoStack = [];
     let redoStack = [];
@@ -1602,10 +2636,45 @@
       }));
       $("clearCompare").addEventListener("click", () => { snapshot(); state.compare = []; saveState(); renderCompare(); });
       $("compareGrid").addEventListener("click", e => { if (e.target.dataset.removeCompare) { snapshot(); state.compare = state.compare.filter(id => id !== e.target.dataset.removeCompare); saveState(); renderCompare(); } });
-      $("exportData").addEventListener("click", () => { $("backupBox").value = JSON.stringify(state, null, 2); toast("Backup JSON exported"); });
+      $("exportData").addEventListener("click", () => {
+        const json = JSON.stringify(state, null, 2);
+        $("backupBox").value = json;
+        const blob = new Blob([json], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+        link.href = url;
+        link.download = `plate-loader-backup-${stamp}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        toast("Backup JSON downloaded");
+      });
       $("importData").addEventListener("click", () => {
-        try { snapshot(); state = { ...clone(defaults), ...JSON.parse($("backupBox").value) }; saveState(); renderAll(); toast("Imported"); }
+        const text = $("backupBox").value.trim();
+        if (!text) {
+          $("importFile").click();
+          return;
+        }
+        try { snapshot(); state = { ...clone(defaults), ...JSON.parse(text) }; saveState(); renderAll(); toast("Imported"); }
         catch { toast("Invalid JSON"); }
+      });
+      $("importFile").addEventListener("change", async event => {
+        const file = event.target.files && event.target.files[0];
+        event.target.value = "";
+        if (!file) return;
+        try {
+          const text = await file.text();
+          snapshot();
+          state = { ...clone(defaults), ...JSON.parse(text) };
+          $("backupBox").value = text;
+          saveState();
+          renderAll();
+          toast("Imported JSON file");
+        } catch {
+          toast("Invalid JSON file");
+        }
       });
       $("clearData").addEventListener("click", () => { if (confirm("Clear all app data from this browser?")) { localStorage.removeItem(STORAGE_KEY); state = clone(defaults); renderAll(); } });
       ["themeSelect", "colorMode", "defaultUnit"].forEach(id => $(id).addEventListener("change", () => {
@@ -1633,3 +2702,4 @@
   </script>
 </body>
 </html>
+

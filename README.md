@@ -25,13 +25,13 @@ No frameworks, CDNs, APIs, build tools, or internet connection are required.
 - Side-by-side implement comparison
 - Sleeve capacity and overflow warnings
 - Local statistics for loaded weights, implement usage, and session trends
-- Import/export backup as JSON
+- Import/export backup as JSON, including browser download and upload of backup files
 - Printable loading sheets
 - Keyboard shortcuts and accessibility-friendly controls
 
 ## Data Storage
 
-All data is stored locally in the browser using Local Storage under the app's storage key. Use the Backup tab to export or import a JSON backup.
+All data is stored locally in the browser using Local Storage under the app's storage key. Use the Backup tab to export a downloadable JSON backup file, paste JSON, or upload a JSON backup file for import.
 
 ## Files
 
