@@ -1045,8 +1045,7 @@
       info: "var(--cp-link)",
       surface: "var(--cp-border-strong)"
     };
-    const defaults = JSON.parse(
-{
+    const defaults = {
     "settings":  {
                      "unit":  "lb",
                      "theme":  "dark",
@@ -2161,8 +2160,7 @@
     "compare":  [
 
                 ]
-}
-    );
+};
     let state = loadState();
     let undoStack = [];
     let redoStack = [];
@@ -2702,4 +2700,5 @@
   </script>
 </body>
 </html>
+
 
